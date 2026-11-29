@@ -4,7 +4,7 @@ Tags: migrate, migration, media library, uploads, transfer
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.18
+Stable tag: 1.2.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,9 +115,9 @@ Yes. No paid version, no upsells, no data sent anywhere except between your own 
 
 == Changelog ==
 
-= 1.2.18 =
+= 1.2.19 =
 
-* Version set to 1.2.18 for wordpress.org submission.
+* Version set to 1.2.19 for wordpress.org submission.
 * Fix count-aware plural strings in the verify report and progress messages.
 * Initial release: site-to-site copy of the uploads folder with pairing key, pre-flight checks on both sites, disk space check, resumable chunked transfer, SHA-1 verification report and WP-CLI commands.
 * Refuse hardlinks on the giving site (symlinks were already refused); optional `iwiemg_allow_hardlinks` filter; list non-regular files as skipped.
@@ -130,5 +130,5 @@ Yes. No paid version, no upsells, no data sent anywhere except between your own 
 
 == Upgrade Notice ==
 
-= 1.2.18 =
+= 1.2.19 =
 Initial release.

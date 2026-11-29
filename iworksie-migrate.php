@@ -3,7 +3,7 @@
  * Plugin Name:       iWorks.ie Migrate
  * Plugin URI:        https://www.iworks.ie
  * Description:       Copy your Media Library straight from one WordPress site to another. No archive, no third party, resumable, with a verification report.
- * Version:           1.2.18
+ * Version:           1.2.19
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks.ie
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IWIEMG_VERSION', '1.2.18' );
+define( 'IWIEMG_VERSION', '1.2.19' );
 define( 'IWIEMG_FILE', __FILE__ );
 define( 'IWIEMG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'IWIEMG_URL', plugin_dir_url( __FILE__ ) );
