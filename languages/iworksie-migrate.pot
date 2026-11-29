@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T14:10:10+00:00\n"
+"POT-Creation-Date: 2026-11-29T16:13:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: iworksie-migrate\n"
@@ -136,7 +136,7 @@ msgid "Migration key from the other site"
 msgstr ""
 
 #: src/Admin/Screens.php:123
-#: src/Plugin.php:122
+#: src/Plugin.php:124
 msgid "Check connection"
 msgstr ""
 
@@ -205,7 +205,7 @@ msgid "Errors"
 msgstr ""
 
 #: src/Admin/Screens.php:193
-#: src/Plugin.php:135
+#: src/Plugin.php:137
 msgid "View full report"
 msgstr ""
 
@@ -219,7 +219,7 @@ msgid "Migration key"
 msgstr ""
 
 #: src/Admin/Screens.php:214
-#: src/Plugin.php:128
+#: src/Plugin.php:130
 msgid "A key is active."
 msgstr ""
 
@@ -254,12 +254,12 @@ msgid "7 days"
 msgstr ""
 
 #: src/Admin/Screens.php:233
-#: src/Plugin.php:126
+#: src/Plugin.php:128
 msgid "Create key"
 msgstr ""
 
 #: src/Admin/Screens.php:233
-#: src/Plugin.php:127
+#: src/Plugin.php:129
 msgid "Replace key"
 msgstr ""
 
@@ -284,8 +284,8 @@ msgid "Download report"
 msgstr ""
 
 #: src/Plugin.php:64
-#: src/Plugin.php:79
-#: src/Plugin.php:80
+#: src/Plugin.php:81
+#: src/Plugin.php:82
 msgid "Migrate"
 msgstr ""
 
@@ -297,43 +297,47 @@ msgstr ""
 msgid "Site to site, no archive, no third party. Never overwrites files unless you ask."
 msgstr ""
 
-#: src/Plugin.php:121
-msgid "Checking…"
+#: src/Plugin.php:73
+msgid "Moving a whole site? iWorks can run the full migration for you →"
 msgstr ""
 
 #: src/Plugin.php:123
-msgid "Paste the key from the other site first."
-msgstr ""
-
-#: src/Plugin.php:124
-msgid "The request to this site failed. Reload the page and try again."
+msgid "Checking…"
 msgstr ""
 
 #: src/Plugin.php:125
+msgid "Paste the key from the other site first."
+msgstr ""
+
+#: src/Plugin.php:126
+msgid "The request to this site failed. Reload the page and try again."
+msgstr ""
+
+#: src/Plugin.php:127
 msgid "Creating…"
 msgstr ""
 
-#: src/Plugin.php:129
+#: src/Plugin.php:131
 msgid "Key revoked. Nobody can copy this site until you create a new one."
 msgstr ""
 
-#: src/Plugin.php:130
+#: src/Plugin.php:132
 msgid "Revoke the key? Any copy in progress on the other site will stop."
 msgstr ""
 
-#: src/Plugin.php:131
+#: src/Plugin.php:133
 msgid "Cancel the copy? Files already copied stay; running it again skips them."
 msgstr ""
 
-#: src/Plugin.php:132
+#: src/Plugin.php:134
 msgid "Paused because the other site stopped answering. Press Resume to carry on where it left off."
 msgstr ""
 
-#: src/Plugin.php:133
+#: src/Plugin.php:135
 msgid "Cancelled. Files already copied stay in place."
 msgstr ""
 
-#: src/Plugin.php:134
+#: src/Plugin.php:136
 msgid "Starting…"
 msgstr ""
 

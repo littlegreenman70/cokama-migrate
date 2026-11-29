@@ -46,7 +46,7 @@ For very large sites you can run the copy from the command line:
 `wp iworksie-migrate pull <key>` (on the new site; add `--replace`, `--include-dead-weight` or `--no-verify`)
 `wp iworksie-migrate resume`
 
-Part of the free iWorks Tools suite, which shares one "iWorks Tools" menu. No upsells, no tracking, nothing locked.
+Part of the free iWorks Tools suite, which shares one "iWorks Tools" menu. Nothing locked, no Pro version, no tracking, nothing locked.
 
 Need a custom plugin? [iWorks builds them](https://www.iworks.ie/?utm_source=wordpress.org&utm_medium=iworksie-migrate).
 
@@ -104,7 +104,7 @@ Not yet. It works on single WordPress sites.
 
 = Is it really free? =
 
-Yes. No paid version, no upsells, no data sent anywhere except between your own two sites.
+Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere except between your own two sites.
 
 == Screenshots ==
 
@@ -116,6 +116,7 @@ Yes. No paid version, no upsells, no data sent anywhere except between your own 
 == Changelog ==
 
 = 1.2.19 =
+* Footer links to the free plugin pages on iworks.ie.
 
 * Version set to 1.2.19 for wordpress.org submission.
 * Fix count-aware plural strings in the verify report and progress messages.
@@ -132,3 +133,5 @@ Yes. No paid version, no upsells, no data sent anywhere except between your own 
 
 = 1.2.19 =
 Initial release.
+
+More free plugins and help from iWorks: https://iworks.ie/wp-tools/
