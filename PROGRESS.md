@@ -43,3 +43,5 @@ Integration tests (`tests/Integration/PullFlowTest.php`) run the real REST endpo
 - Plural forms (`_n`) for NFC note, copy/verify headlines and listing progress. Unit test for count-of-1 NFC note.
 - Lint/analyse/unit/integration/build/Plugin Check re-run; zip refreshed in ~/Downloads.
 
+## 2026-11-29 version 1.2.18
+- [x] Bumped Version header, constant, Stable tag, pot, changelog to 1.2.18

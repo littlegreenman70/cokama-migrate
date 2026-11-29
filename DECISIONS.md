@@ -67,3 +67,8 @@ Choices made while building v1.0.0 overnight without Cormac's input (he asked fo
 - Static collision check across Health Check + six 1.0.0 plugins: no shared plugin-owned globals (constants, options, AJAX, REST, handles, tables). Core `iworks_tools_*` hooks remain the only intentional shared names.
 - Live check on www.iworks.new with all seven active: every admin tab HTTP 200; `iwt-core.css`/`iwt-core.js` once per page; no iworksie PHP in debug.log; screenshots under `~/Downloads/iworks-repos/screens/final/`.
 
+
+### 2026-11-29 pre-submission / 1.2.18
+- Version set to 1.2.18 across header, constant, Stable tag, pot and changelog (Cormac's chosen submission version).
+- Main plugin file and uninstall.php keep the ABSPATH direct-access guard. PSR-4 class files under src/ do not: exiting when ABSPATH is undefined breaks Composer autoload and Brain Monkey unit tests before WordPress loads. CatcherBase.php (SMTP) keeps its existing guard because it is a non-class bootstrap-style file.
+- Lint (WPCS + PHPCompatibilityWP 7.4) and PHPStan clean. Security sweep found no new issues beyond previously documented base64/unserialize/innerHTML uses.
