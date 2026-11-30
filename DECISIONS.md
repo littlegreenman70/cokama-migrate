@@ -77,3 +77,4 @@ Choices made while building v1.0.0 overnight without Cormac's input (he asked fo
 - Version set to 1.2.19 across header, constant, Stable tag, pot and changelog for this release pass.
 
 | 2026-11-29 | Pass `site_page_url` and `service_line` into tools-core 1.2.0 footer. | Links each plugin screen to its live iworks.ie /wp-tools/ page with UTM. |
+| 2026-11-30 | Stay on 1.2.19 after phpcs array-arrow fix | Whitespace only; Plugin Check already clean; no functional change. |

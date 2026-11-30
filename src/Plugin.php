@@ -58,17 +58,17 @@ final class Plugin {
 
 		$this->core = Core::boot(
 			array(
-				'plugin_file' => IWIEMG_FILE,
-				'slug'        => 'iworksie-migrate',
-				'prefix'      => 'iwiemg',
-				'name'        => __( 'Migrate', 'iworksie-migrate' ),
-				'version'     => IWIEMG_VERSION,
-				'text_domain' => 'iworksie-migrate',
-				'capability'  => 'manage_options',
-				'wporg_url'   => 'https://wordpress.org/plugins/iworksie-migrate/',
-				'description' => __( 'Copy the Media Library straight from one site to another: no archive, no third party, resumable, verified.', 'iworksie-migrate' ),
-				'icon'        => 'dashicons-migrate',
-				'tagline'     => __( 'Site to site, no archive, no third party. Never overwrites files unless you ask.', 'iworksie-migrate' ),
+				'plugin_file'   => IWIEMG_FILE,
+				'slug'          => 'iworksie-migrate',
+				'prefix'        => 'iwiemg',
+				'name'          => __( 'Migrate', 'iworksie-migrate' ),
+				'version'       => IWIEMG_VERSION,
+				'text_domain'   => 'iworksie-migrate',
+				'capability'    => 'manage_options',
+				'wporg_url'     => 'https://wordpress.org/plugins/iworksie-migrate/',
+				'description'   => __( 'Copy the Media Library straight from one site to another: no archive, no third party, resumable, verified.', 'iworksie-migrate' ),
+				'icon'          => 'dashicons-migrate',
+				'tagline'       => __( 'Site to site, no archive, no third party. Never overwrites files unless you ask.', 'iworksie-migrate' ),
 				'site_page_url' => 'https://iworks.ie/wp-tools/migrate/',
 				'service_line'  => __( 'Moving a whole site? iWorks can run the full migration for you →', 'iworksie-migrate' ),
 			)
