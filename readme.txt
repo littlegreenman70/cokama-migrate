@@ -109,9 +109,9 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 == Screenshots ==
 
 1. Copy from another site: paste the key and check both sites.
-2. A finished copy: live counters, verification result and a link to the full report.
-3. Let another site copy this one: create a time-limited key.
-4. The verification report.
+2. Let another site copy this one: create a time-limited key.
+3. The verification report.
+4. Copy from another site, with the key field and check buttons.
 
 == Changelog ==
 
