@@ -56,3 +56,9 @@ Integration tests (`tests/Integration/PullFlowTest.php`) run the real REST endpo
 ## 1.2.19 phpcs (2026-11-30 Europe/Dublin)
 
 - PHP 8.3 quality: aligned Core::boot array arrows after site_page_url was added.
+
+## v1.2.20 Cokama rename (2026-12-01 Europe/Dublin)
+
+- Renamed to Cokama Migrate (`cokama-migrate`, `COKAMA_MG_`, `cokama_mg_`).
+- Shared core 1.3.0 (`cokama/tools-core`).
+- Path helpers use WordPress directory APIs. Output escaped late.

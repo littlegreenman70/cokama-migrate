@@ -2,14 +2,14 @@
 /**
  * Read-only REST endpoints on the giving site.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Giver;
+namespace Cokama\Migrate\Giver;
 
-use IWorksIE\Migrate\Support\MigrationKey;
-use IWorksIE\Migrate\Support\Paths;
-use IWorksIE\Migrate\Support\Walker;
+use Cokama\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\Paths;
+use Cokama\Migrate\Support\Walker;
 
 /**
  * Endpoints the receiving site calls. Every request must carry a valid HMAC
@@ -17,7 +17,7 @@ use IWorksIE\Migrate\Support\Walker;
  */
 final class Api {
 
-	const REST_NAMESPACE = 'iworksie-migrate/v1';
+	const REST_NAMESPACE = 'cokama-migrate/v1';
 
 	/**
 	 * Largest chunk we hand out in one response (bytes).
@@ -63,29 +63,29 @@ final class Api {
 	public function authorize( $request ) {
 		$key = KeyStore::active();
 		if ( null === $key ) {
-			return new \WP_Error( 'iwiemg_not_enabled', 'No active migration key on this site. Create one under iWorks Tools > Migrate.', array( 'status' => 403 ) );
+			return new \WP_Error( 'cokama_mg_not_enabled', 'No active migration key on this site. Create one under Cokama Tools > Migrate.', array( 'status' => 403 ) );
 		}
 
-		$id   = (string) $request->get_header( 'x_iwiemg_key' );
-		$time = (string) $request->get_header( 'x_iwiemg_time' );
-		$seq  = (string) $request->get_header( 'x_iwiemg_seq' );
-		$sig  = (string) $request->get_header( 'x_iwiemg_signature' );
+		$id   = (string) $request->get_header( 'x_cokama_mg_key' );
+		$time = (string) $request->get_header( 'x_cokama_mg_time' );
+		$seq  = (string) $request->get_header( 'x_cokama_mg_seq' );
+		$sig  = (string) $request->get_header( 'x_cokama_mg_signature' );
 
 		if ( '' === $id || ! hash_equals( (string) $key['id'], $id ) ) {
-			return new \WP_Error( 'iwiemg_unknown_key', 'This migration key is not the active key on this site. It may have been replaced or revoked.', array( 'status' => 403 ) );
+			return new \WP_Error( 'cokama_mg_unknown_key', 'This migration key is not the active key on this site. It may have been replaced or revoked.', array( 'status' => 403 ) );
 		}
 		if ( 1 !== preg_match( '/^\d{1,20}$/', $time ) || 1 !== preg_match( '/^\d{1,30}$/', $seq ) || 1 !== preg_match( '/^[a-f0-9]{64}$/', $sig ) ) {
-			return new \WP_Error( 'iwiemg_bad_request', 'Malformed signature headers.', array( 'status' => 401 ) );
+			return new \WP_Error( 'cokama_mg_bad_request', 'Malformed signature headers.', array( 'status' => 401 ) );
 		}
 
 		$route    = $this->route_name( $request );
 		$expected = MigrationKey::sign( (string) $key['secret'], $route, $time, $seq, (string) $request->get_body() );
 		if ( ! hash_equals( $expected, $sig ) ) {
-			return new \WP_Error( 'iwiemg_bad_signature', 'The request signature did not match this site\'s migration key.', array( 'status' => 401 ) );
+			return new \WP_Error( 'cokama_mg_bad_signature', 'The request signature did not match this site\'s migration key.', array( 'status' => 401 ) );
 		}
 		if ( abs( time() - (int) $time ) > MigrationKey::MAX_SKEW ) {
 			return new \WP_Error(
-				'iwiemg_clock_skew',
+				'cokama_mg_clock_skew',
 				'The clocks on the two sites are too far apart.',
 				array(
 					'status'      => 401,
@@ -94,7 +94,7 @@ final class Api {
 			);
 		}
 		if ( ! KeyStore::claim_seq( $seq ) ) {
-			return new \WP_Error( 'iwiemg_replay', 'Request sequence number already used.', array( 'status' => 401 ) );
+			return new \WP_Error( 'cokama_mg_replay', 'Request sequence number already used.', array( 'status' => 401 ) );
 		}
 
 		return true;
@@ -136,7 +136,7 @@ final class Api {
 		return new \WP_REST_Response(
 			array(
 				'protocol'         => MigrationKey::PROTOCOL,
-				'plugin_version'   => IWIEMG_VERSION,
+				'plugin_version'   => COKAMA_MG_VERSION,
 				'home'             => home_url( '/' ),
 				'site_url'         => site_url( '/' ),
 				'uploads_url'      => isset( $dirs['baseurl'] ) ? (string) $dirs['baseurl'] : '',
@@ -161,12 +161,12 @@ final class Api {
 	public function handle_manifest( $request ) {
 		$base = Paths::uploads_base();
 		if ( '' === $base ) {
-			return new \WP_Error( 'iwiemg_no_uploads', 'The uploads folder on this site could not be found.', array( 'status' => 500 ) );
+			return new \WP_Error( 'cokama_mg_no_uploads', 'The uploads folder on this site could not be found.', array( 'status' => 500 ) );
 		}
 		$body   = $this->body( $request );
 		$cursor = isset( $body['cursor'] ) && is_string( $body['cursor'] ) ? $body['cursor'] : '';
 		if ( '' !== $cursor && null === Paths::normalize_relative( $cursor ) ) {
-			return new \WP_Error( 'iwiemg_bad_cursor', 'Invalid cursor.', array( 'status' => 400 ) );
+			return new \WP_Error( 'cokama_mg_bad_cursor', 'Invalid cursor.', array( 'status' => 400 ) );
 		}
 		$limit     = isset( $body['limit'] ) ? max( 1, min( 2000, (int) $body['limit'] ) ) : 500;
 		$hash      = ! empty( $body['hash'] );
@@ -222,24 +222,24 @@ final class Api {
 		$body = $this->body( $request );
 		$rel  = isset( $body['path'] ) ? Paths::normalize_relative( $body['path'] ) : null;
 		if ( '' === $base || null === $rel || '' !== Paths::blocked_reason( $rel ) ) {
-			return new \WP_Error( 'iwiemg_bad_path', 'That file cannot be sent.', array( 'status' => 400 ) );
+			return new \WP_Error( 'cokama_mg_bad_path', 'That file cannot be sent.', array( 'status' => 400 ) );
 		}
 		$path   = $base . '/' . $rel;
 		$unsafe = Paths::unsafe_read_reason( $path, $base );
 		if ( '' !== $unsafe ) {
-			$code = in_array( $unsafe, array( 'hardlink', 'symlink', 'not_regular' ), true ) ? 'iwiemg_bad_path' : 'iwiemg_missing';
-			return new \WP_Error( $code, 'That file cannot be sent.', array( 'status' => 'iwiemg_missing' === $code ? 404 : 400 ) );
+			$code = in_array( $unsafe, array( 'hardlink', 'symlink', 'not_regular' ), true ) ? 'cokama_mg_bad_path' : 'cokama_mg_missing';
+			return new \WP_Error( $code, 'That file cannot be sent.', array( 'status' => 'cokama_mg_missing' === $code ? 404 : 400 ) );
 		}
 		$real = realpath( $path );
 		if ( false === $real ) {
-			return new \WP_Error( 'iwiemg_missing', 'That file no longer exists on this site.', array( 'status' => 404 ) );
+			return new \WP_Error( 'cokama_mg_missing', 'That file no longer exists on this site.', array( 'status' => 404 ) );
 		}
 
 		$offset = isset( $body['offset'] ) ? max( 0, (int) $body['offset'] ) : 0;
 		$length = isset( $body['length'] ) ? max( 1, min( self::MAX_CHUNK, (int) $body['length'] ) ) : 1048576;
 		$size   = Paths::safe_filesize( $real );
 		if ( null === $size ) {
-			return new \WP_Error( 'iwiemg_too_large', 'That file is too large for this PHP build (64-bit PHP is required for files over about 2 GB).', array( 'status' => 400 ) );
+			return new \WP_Error( 'cokama_mg_too_large', 'That file is too large for this PHP build (64-bit PHP is required for files over about 2 GB).', array( 'status' => 400 ) );
 		}
 
 		$data = '';
@@ -247,7 +247,7 @@ final class Api {
 			// phpcs:disable WordPress.WP.AlternativeFunctions -- streaming a byte range; WP_Filesystem has no ranged read.
 			$handle = fopen( $real, 'rb' );
 			if ( false === $handle ) {
-				return new \WP_Error( 'iwiemg_unreadable', 'That file could not be read.', array( 'status' => 500 ) );
+				return new \WP_Error( 'cokama_mg_unreadable', 'That file could not be read.', array( 'status' => 500 ) );
 			}
 			fseek( $handle, $offset );
 			$read = fread( $handle, $length );
@@ -279,7 +279,7 @@ final class Api {
 		$base = Paths::uploads_base();
 		$body = $this->body( $request );
 		if ( '' === $base || ! isset( $body['paths'] ) || ! is_array( $body['paths'] ) ) {
-			return new \WP_Error( 'iwiemg_bad_request', 'Missing paths.', array( 'status' => 400 ) );
+			return new \WP_Error( 'cokama_mg_bad_request', 'Missing paths.', array( 'status' => 400 ) );
 		}
 		$paths = array_slice( $body['paths'], 0, 100 );
 		$total = 0;

@@ -2,10 +2,10 @@
 /**
  * Plain-text / Markdown report for a finished copy.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Receiver;
+namespace Cokama\Migrate\Receiver;
 
 /**
  * Turns a PullJob summary into a readable report.
@@ -38,19 +38,19 @@ final class ReportBuilder {
 	public static function headline( array $summary ) {
 		$c = isset( $summary['c'] ) ? (array) $summary['c'] : array();
 		if ( '' !== (string) ( isset( $summary['failed'] ) ? $summary['failed'] : '' ) ) {
-			return __( 'The copy stopped before it finished.', 'iworksie-migrate' );
+			return __( 'The copy stopped before it finished.', 'cokama-migrate' );
 		}
 		$copied        = (int) ( isset( $c['copied'] ) ? $c['copied'] : 0 );
 		$same          = (int) ( isset( $c['same'] ) ? $c['same'] : 0 );
 		$copied_phrase = sprintf(
 			/* translators: 1: number of files, 2: total size */
-			_n( 'Copied %1$s file (%2$s).', 'Copied %1$s files (%2$s).', $copied, 'iworksie-migrate' ),
+			_n( 'Copied %1$s file (%2$s).', 'Copied %1$s files (%2$s).', $copied, 'cokama-migrate' ),
 			number_format_i18n( $copied ),
 			size_format( (int) ( isset( $c['copied_bytes'] ) ? $c['copied_bytes'] : 0 ), 1 )
 		);
 		$same_phrase = sprintf(
 			/* translators: %s: number of files */
-			_n( '%s file was already identical and was skipped.', '%s files were already identical and were skipped.', $same, 'iworksie-migrate' ),
+			_n( '%s file was already identical and was skipped.', '%s files were already identical and were skipped.', $same, 'cokama-migrate' ),
 			number_format_i18n( $same )
 		);
 		$text = $copied_phrase . ' ' . $same_phrase;
@@ -60,12 +60,12 @@ final class ReportBuilder {
 			$text    .= ' ' . ( 0 === $problems
 				? sprintf(
 					/* translators: %s: number of files */
-					_n( '%s file was verified against the other site.', 'All %s files were verified against the other site.', $verified, 'iworksie-migrate' ),
+					_n( '%s file was verified against the other site.', 'All %s files were verified against the other site.', $verified, 'cokama-migrate' ),
 					number_format_i18n( $verified )
 				)
 				: sprintf(
 					/* translators: %s: number of files */
-					_n( '%s file did not match the other site after copying.', '%s files did not match the other site after copying.', $problems, 'iworksie-migrate' ),
+					_n( '%s file did not match the other site after copying.', '%s files did not match the other site after copying.', $problems, 'cokama-migrate' ),
 					number_format_i18n( $problems )
 				) );
 		}
@@ -80,20 +80,20 @@ final class ReportBuilder {
 	 */
 	public static function reason_label( $reason ) {
 		$labels = array(
-			'executable'    => __( 'script file (never copied, for safety)', 'iworksie-migrate' ),
-			'server_config' => __( 'server config file such as .htaccess (never copied, for safety)', 'iworksie-migrate' ),
-			'part_file'     => __( 'unfinished download', 'iworksie-migrate' ),
-			'symlink'       => __( 'symbolic link', 'iworksie-migrate' ),
-			'hardlink'      => __( 'hard link (never copied, for safety)', 'iworksie-migrate' ),
-			'not_regular'   => __( 'not a regular file (skipped for safety)', 'iworksie-migrate' ),
-			'too_large'     => __( 'larger than this PHP build can address (needs 64-bit PHP for files over about 2 GB)', 'iworksie-migrate' ),
-			'unreadable'    => __( 'unreadable on the other site', 'iworksie-migrate' ),
-			'bad_name'      => __( 'unsupported file name', 'iworksie-migrate' ),
-			'backup'        => __( 'backup', 'iworksie-migrate' ),
-			'cache'         => __( 'cache', 'iworksie-migrate' ),
-			'vcs'           => __( 'development folder', 'iworksie-migrate' ),
-			'log'           => __( 'log file', 'iworksie-migrate' ),
-			'dump'          => __( 'database dump or archive', 'iworksie-migrate' ),
+			'executable'    => __( 'script file (never copied, for safety)', 'cokama-migrate' ),
+			'server_config' => __( 'server config file such as .htaccess (never copied, for safety)', 'cokama-migrate' ),
+			'part_file'     => __( 'unfinished download', 'cokama-migrate' ),
+			'symlink'       => __( 'symbolic link', 'cokama-migrate' ),
+			'hardlink'      => __( 'hard link (never copied, for safety)', 'cokama-migrate' ),
+			'not_regular'   => __( 'not a regular file (skipped for safety)', 'cokama-migrate' ),
+			'too_large'     => __( 'larger than this PHP build can address (needs 64-bit PHP for files over about 2 GB)', 'cokama-migrate' ),
+			'unreadable'    => __( 'unreadable on the other site', 'cokama-migrate' ),
+			'bad_name'      => __( 'unsupported file name', 'cokama-migrate' ),
+			'backup'        => __( 'backup', 'cokama-migrate' ),
+			'cache'         => __( 'cache', 'cokama-migrate' ),
+			'vcs'           => __( 'development folder', 'cokama-migrate' ),
+			'log'           => __( 'log file', 'cokama-migrate' ),
+			'dump'          => __( 'database dump or archive', 'cokama-migrate' ),
 		);
 		return isset( $labels[ $reason ] ) ? $labels[ $reason ] : $reason;
 	}
@@ -114,29 +114,29 @@ final class ReportBuilder {
 		};
 
 		$lines   = array();
-		$lines[] = '# ' . __( 'iWorks.ie Migrate report', 'iworksie-migrate' );
+		$lines[] = '# ' . __( 'Cokama Migrate report', 'cokama-migrate' );
 		$lines[] = '';
-		$lines[] = '- ' . __( 'From:', 'iworksie-migrate' ) . ' ' . ( isset( $summary['giver'] ) ? (string) $summary['giver'] : '' );
-		$lines[] = '- ' . __( 'To:', 'iworksie-migrate' ) . ' ' . ( isset( $summary['receiver'] ) ? (string) $summary['receiver'] : '' );
+		$lines[] = '- ' . __( 'From:', 'cokama-migrate' ) . ' ' . ( isset( $summary['giver'] ) ? (string) $summary['giver'] : '' );
+		$lines[] = '- ' . __( 'To:', 'cokama-migrate' ) . ' ' . ( isset( $summary['receiver'] ) ? (string) $summary['receiver'] : '' );
 		if ( ! empty( $summary['started'] ) ) {
-			$lines[] = '- ' . __( 'Started:', 'iworksie-migrate' ) . ' ' . wp_date( 'Y-m-d H:i:s T', (int) $summary['started'] );
+			$lines[] = '- ' . __( 'Started:', 'cokama-migrate' ) . ' ' . wp_date( 'Y-m-d H:i:s T', (int) $summary['started'] );
 		}
 		if ( ! empty( $summary['finished'] ) ) {
-			$lines[] = '- ' . __( 'Finished:', 'iworksie-migrate' ) . ' ' . wp_date( 'Y-m-d H:i:s T', (int) $summary['finished'] );
+			$lines[] = '- ' . __( 'Finished:', 'cokama-migrate' ) . ' ' . wp_date( 'Y-m-d H:i:s T', (int) $summary['finished'] );
 		}
-		$lines[] = '- ' . __( 'Options:', 'iworksie-migrate' ) . ' '
-			. ( ! empty( $opts['replace'] ) ? __( 'replace different files', 'iworksie-migrate' ) : __( 'keep different files already here', 'iworksie-migrate' ) ) . ', '
-			. ( ! empty( $opts['skip_dead_weight'] ) ? __( 'skip backups/caches/logs', 'iworksie-migrate' ) : __( 'include backups/caches/logs', 'iworksie-migrate' ) ) . ', '
-			. ( ! empty( $opts['verify'] ) ? __( 'verify', 'iworksie-migrate' ) : __( 'no verification', 'iworksie-migrate' ) );
+		$lines[] = '- ' . __( 'Options:', 'cokama-migrate' ) . ' '
+			. ( ! empty( $opts['replace'] ) ? __( 'replace different files', 'cokama-migrate' ) : __( 'keep different files already here', 'cokama-migrate' ) ) . ', '
+			. ( ! empty( $opts['skip_dead_weight'] ) ? __( 'skip backups/caches/logs', 'cokama-migrate' ) : __( 'include backups/caches/logs', 'cokama-migrate' ) ) . ', '
+			. ( ! empty( $opts['verify'] ) ? __( 'verify', 'cokama-migrate' ) : __( 'no verification', 'cokama-migrate' ) );
 		$lines[] = '';
-		$lines[] = '## ' . __( 'Result', 'iworksie-migrate' );
+		$lines[] = '## ' . __( 'Result', 'cokama-migrate' );
 		$lines[] = '';
 		$lines[] = self::headline( $summary );
 		if ( ! empty( $summary['failed'] ) ) {
 			$lines[] = '';
-			$lines[] = '**' . __( 'Stopped:', 'iworksie-migrate' ) . '** ' . (string) $summary['failed'];
+			$lines[] = '**' . __( 'Stopped:', 'cokama-migrate' ) . '** ' . (string) $summary['failed'];
 			if ( ! empty( $summary['failed_fix'] ) ) {
-				$lines[] = '**' . __( 'What to do:', 'iworksie-migrate' ) . '** ' . (string) $summary['failed_fix'];
+				$lines[] = '**' . __( 'What to do:', 'cokama-migrate' ) . '** ' . (string) $summary['failed_fix'];
 			}
 		}
 		$nfc = isset( $summary['nfc_names'] ) ? (int) $summary['nfc_names'] : 0;
@@ -148,34 +148,34 @@ final class ReportBuilder {
 					'%s file name uses a different Unicode form (common when files were uploaded from a Mac). It was copied with its exact name.',
 					'%s file names use a different Unicode form (common when files were uploaded from a Mac). They were copied with their exact names.',
 					$nfc,
-					'iworksie-migrate'
+					'cokama-migrate'
 				),
 				number_format_i18n( $nfc )
 			);
 		}
 		$lines[] = '';
-		$lines[] = '| | ' . __( 'Files', 'iworksie-migrate' ) . ' |';
+		$lines[] = '| | ' . __( 'Files', 'cokama-migrate' ) . ' |';
 		$lines[] = '|---|---|';
-		$lines[] = '| ' . __( 'On the other site (after skips)', 'iworksie-migrate' ) . ' | ' . number_format_i18n( (int) ( isset( $t['files'] ) ? $t['files'] : 0 ) ) . ' (' . size_format( (int) ( isset( $t['bytes'] ) ? $t['bytes'] : 0 ), 1 ) . ') |';
-		$lines[] = '| ' . __( 'Copied', 'iworksie-migrate' ) . ' | ' . $num( 'copied' ) . ' |';
-		$lines[] = '| ' . __( 'Of which replaced a different file', 'iworksie-migrate' ) . ' | ' . $num( 'replaced' ) . ' |';
-		$lines[] = '| ' . __( 'Already identical, skipped', 'iworksie-migrate' ) . ' | ' . $num( 'same' ) . ' |';
-		$lines[] = '| ' . __( 'Different file already here, kept', 'iworksie-migrate' ) . ' | ' . $num( 'kept' ) . ' |';
-		$lines[] = '| ' . __( 'Skipped (safety / dead weight)', 'iworksie-migrate' ) . ' | ' . $num( 'skipped' ) . ' |';
-		$lines[] = '| ' . __( 'Errors', 'iworksie-migrate' ) . ' | ' . $num( 'errors' ) . ' |';
+		$lines[] = '| ' . __( 'On the other site (after skips)', 'cokama-migrate' ) . ' | ' . number_format_i18n( (int) ( isset( $t['files'] ) ? $t['files'] : 0 ) ) . ' (' . size_format( (int) ( isset( $t['bytes'] ) ? $t['bytes'] : 0 ), 1 ) . ') |';
+		$lines[] = '| ' . __( 'Copied', 'cokama-migrate' ) . ' | ' . $num( 'copied' ) . ' |';
+		$lines[] = '| ' . __( 'Of which replaced a different file', 'cokama-migrate' ) . ' | ' . $num( 'replaced' ) . ' |';
+		$lines[] = '| ' . __( 'Already identical, skipped', 'cokama-migrate' ) . ' | ' . $num( 'same' ) . ' |';
+		$lines[] = '| ' . __( 'Different file already here, kept', 'cokama-migrate' ) . ' | ' . $num( 'kept' ) . ' |';
+		$lines[] = '| ' . __( 'Skipped (safety / dead weight)', 'cokama-migrate' ) . ' | ' . $num( 'skipped' ) . ' |';
+		$lines[] = '| ' . __( 'Errors', 'cokama-migrate' ) . ' | ' . $num( 'errors' ) . ' |';
 		if ( ! empty( $opts['verify'] ) ) {
-			$lines[] = '| ' . __( 'Verified (SHA-1 match)', 'iworksie-migrate' ) . ' | ' . $num( 'verified' ) . ' |';
-			$lines[] = '| ' . __( 'Did not match', 'iworksie-migrate' ) . ' | ' . $num( 'mismatched' ) . ' |';
-			$lines[] = '| ' . __( 'Missing after copy', 'iworksie-migrate' ) . ' | ' . $num( 'missing' ) . ' |';
+			$lines[] = '| ' . __( 'Verified (SHA-1 match)', 'cokama-migrate' ) . ' | ' . $num( 'verified' ) . ' |';
+			$lines[] = '| ' . __( 'Did not match', 'cokama-migrate' ) . ' | ' . $num( 'mismatched' ) . ' |';
+			$lines[] = '| ' . __( 'Missing after copy', 'cokama-migrate' ) . ' | ' . $num( 'missing' ) . ' |';
 		}
 
 		$sections = array(
-			'errors'     => __( 'Errors', 'iworksie-migrate' ),
-			'mismatched' => __( 'Did not match after copying', 'iworksie-migrate' ),
-			'missing'    => __( 'Missing after copying', 'iworksie-migrate' ),
-			'kept'       => __( 'Different file already on this site (kept; tick "Replace" and run again to overwrite)', 'iworksie-migrate' ),
-			'replaced'   => __( 'Replaced', 'iworksie-migrate' ),
-			'skipped'    => __( 'Skipped', 'iworksie-migrate' ),
+			'errors'     => __( 'Errors', 'cokama-migrate' ),
+			'mismatched' => __( 'Did not match after copying', 'cokama-migrate' ),
+			'missing'    => __( 'Missing after copying', 'cokama-migrate' ),
+			'kept'       => __( 'Different file already on this site (kept; tick "Replace" and run again to overwrite)', 'cokama-migrate' ),
+			'replaced'   => __( 'Replaced', 'cokama-migrate' ),
+			'skipped'    => __( 'Skipped', 'cokama-migrate' ),
 		);
 		foreach ( $sections as $key => $title ) {
 			$items = isset( $lists[ $key ] ) && is_array( $lists[ $key ] ) ? $lists[ $key ] : array();
@@ -205,18 +205,18 @@ final class ReportBuilder {
 			$total = (int) ( isset( $c[ $key ] ) ? $c[ $key ] : count( $items ) );
 			if ( $total > count( $items ) ) {
 				/* translators: %s: number of further items */
-				$lines[] = '- ' . sprintf( __( '…and %s more', 'iworksie-migrate' ), number_format_i18n( $total - count( $items ) ) );
+				$lines[] = '- ' . sprintf( __( '…and %s more', 'cokama-migrate' ), number_format_i18n( $total - count( $items ) ) );
 			}
 		}
 
 		$lines[] = '';
-		$lines[] = '## ' . __( 'Next steps', 'iworksie-migrate' );
+		$lines[] = '## ' . __( 'Next steps', 'cokama-migrate' );
 		$lines[] = '';
-		$lines[] = '- ' . __( 'This copies files only. Media Library entries live in the database: move the database first (or afterwards) with your usual tool.', 'iworksie-migrate' );
-		$lines[] = '- ' . __( 'If the site address changed, update old URLs in the database, for example with the free iWorks.ie Search & Replace plugin ("Change domain").', 'iworksie-migrate' );
-		$lines[] = '- ' . __( 'Delete or let expire the migration key on the other site when you are done.', 'iworksie-migrate' );
+		$lines[] = '- ' . __( 'This copies files only. Media Library entries live in the database: move the database first (or afterwards) with your usual tool.', 'cokama-migrate' );
+		$lines[] = '- ' . __( 'If the site address changed, update old URLs in the database, for example with the free Cokama Search & Replace plugin ("Change domain").', 'cokama-migrate' );
+		$lines[] = '- ' . __( 'Delete or let expire the migration key on the other site when you are done.', 'cokama-migrate' );
 		$lines[] = '';
-		$lines[] = '_' . __( 'Generated by iWorks.ie Migrate. Need a custom plugin? iWorks builds them: https://www.iworks.ie', 'iworksie-migrate' ) . '_';
+		$lines[] = '_' . __( 'Generated by Cokama Migrate. Need a custom plugin? iWorks Ireland builds them: https://www.iworks.ie', 'cokama-migrate' ) . '_';
 
 		return implode( "\n", $lines ) . "\n";
 	}

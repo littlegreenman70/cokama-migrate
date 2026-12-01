@@ -1,17 +1,17 @@
 <?php
 /**
- * WP-CLI: wp iworksie-migrate
+ * WP-CLI: wp cokama-migrate
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Cli;
+namespace Cokama\Migrate\Cli;
 
-use IWorksIE\Migrate\Giver\KeyStore;
-use IWorksIE\Migrate\Plugin;
-use IWorksIE\Migrate\Receiver\Preflight;
-use IWorksIE\Migrate\Receiver\PullJob;
-use IWorksIE\Migrate\Receiver\ReportBuilder;
+use Cokama\Migrate\Giver\KeyStore;
+use Cokama\Migrate\Plugin;
+use Cokama\Migrate\Receiver\Preflight;
+use Cokama\Migrate\Receiver\PullJob;
+use Cokama\Migrate\Receiver\ReportBuilder;
 
 /**
  * Create keys and copy uploads from the command line (no browser, no timeouts).
@@ -27,7 +27,7 @@ final class Command {
 		if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 			return;
 		}
-		\WP_CLI::add_command( 'iworksie-migrate', self::class );
+		\WP_CLI::add_command( 'cokama-migrate', self::class );
 	}
 
 	/**
@@ -157,7 +157,7 @@ final class Command {
 			}
 			if ( ! empty( $state['paused'] ) ) {
 				if ( ++$waits > 3 ) {
-					\WP_CLI::error( 'The other site keeps failing. Run `wp iworksie-migrate resume` later to carry on.' );
+					\WP_CLI::error( 'The other site keeps failing. Run `wp cokama-migrate resume` later to carry on.' );
 				}
 				sleep( 30 );
 			} elseif ( (int) $state['net_failures'] > 0 ) {

@@ -1,17 +1,17 @@
 {
-	"name": "iworksie/migrate",
+	"name": "cokama/migrate",
 	"description": "Copy your Media Library straight from one WordPress site to another: no archive, no third party, resumable, with a verification report.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"authors": [
 		{
-			"name": "iWorks.ie",
+			"name": "iWorks Ireland",
 			"homepage": "https://www.iworks.ie"
 		}
 	],
 	"require": {
 		"php": ">=7.4",
-		"iworksie/tools-core": "^1.2 || @dev"
+		"cokama/tools-core": "^1.3 || @dev"
 	},
 	"require-dev": {
 		"brianhenryie/strauss": "^0.32",
@@ -27,34 +27,34 @@
 	"repositories": [
 		{
 			"type": "path",
-			"url": "../iworks-tools-core",
+			"url": "../cokama-tools-core",
 			"options": {
 				"symlink": true
 			}
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/littlegreenman70/iworks-tools-core"
+			"url": "https://github.com/littlegreenman70/cokama-tools-core"
 		}
 	],
 	"autoload": {
 		"psr-4": {
-			"IWorksIE\\Migrate\\": "src/"
+			"Cokama\\Migrate\\": "src/"
 		}
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"IWorksIE\\Migrate\\Tests\\": "tests/"
+			"Cokama\\Migrate\\Tests\\": "tests/"
 		}
 	},
 	"extra": {
 		"strauss": {
 			"target_directory": "vendor-prefixed",
-			"namespace_prefix": "IWorksIE\\Migrate\\Vendor\\",
-			"classmap_prefix": "IWorksIE_Migrate_",
-			"constant_prefix": "IWIEMG_",
+			"namespace_prefix": "Cokama\\Migrate\\Vendor\\",
+			"classmap_prefix": "Cokama_Migrate_",
+			"constant_prefix": "COKAMA_MG_",
 			"packages": [
-				"iworksie/tools-core"
+				"cokama/tools-core"
 			],
 			"delete_vendor_packages": false
 		}
@@ -72,8 +72,8 @@
 		],
 		"lint": "phpcs",
 		"analyse": "phpstan analyse --memory-limit=1G",
-		"test:unit": "IWIEMG_TESTSUITE=unit phpunit --testsuite unit",
-		"test:integration": "IWIEMG_TESTSUITE=integration phpunit --testsuite integration",
+		"test:unit": "COKAMA_MG_TESTSUITE=unit phpunit --testsuite unit",
+		"test:integration": "COKAMA_MG_TESTSUITE=integration phpunit --testsuite integration",
 		"test": [
 			"@test:unit",
 			"@test:integration"

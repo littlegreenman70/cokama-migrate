@@ -5,7 +5,7 @@
  * Assumes a full `composer install` (with dev) has already produced vendor-prefixed/
  * via Strauss. This script refreshes Strauss, builds the pot, then copies a clean tree.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
 $root = dirname( __DIR__ );
@@ -26,7 +26,7 @@ if ( 0 !== $code ) {
 	exit( $code );
 }
 
-$pot_cmd = 'wp i18n make-pot . languages/iworksie-migrate.pot --domain=iworksie-migrate --include=iworksie-migrate.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
+$pot_cmd = 'wp i18n make-pot . languages/cokama-migrate.pot --domain=cokama-migrate --include=cokama-migrate.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
 passthru( $pot_cmd, $pot_code );
 if ( 0 !== $pot_code ) {
 	fwrite( STDERR, "Warning: wp i18n make-pot failed (code {$pot_code}); continuing build.\n" );
@@ -45,8 +45,8 @@ if ( is_readable( $ignore_file ) ) {
 	}
 }
 
-$build_dir = $root . '/build/iworksie-migrate';
-$zip_path  = $root . '/build/iworksie-migrate.zip';
+$build_dir = $root . '/build/cokama-migrate';
+$zip_path  = $root . '/build/cokama-migrate.zip';
 
 if ( is_dir( $root . '/build' ) ) {
 	passthru( 'rm -rf ' . escapeshellarg( $root . '/build' ) );
@@ -96,7 +96,7 @@ foreach ( $zip_it as $file ) {
 		continue;
 	}
 	$path    = $file->getRealPath();
-	$rel_zip = 'iworksie-migrate/' . substr( $path, strlen( $build_dir ) + 1 );
+	$rel_zip = 'cokama-migrate/' . substr( $path, strlen( $build_dir ) + 1 );
 	$zip->addFile( $path, $rel_zip );
 }
 $zip->close();

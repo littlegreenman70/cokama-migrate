@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="iWorks.ie Migrate">
-	<description>WordPress Coding Standards for iworksie-migrate.</description>
+<ruleset name="Cokama Migrate">
+	<description>WordPress Coding Standards for cokama-migrate.</description>
 
-	<file>iworksie-migrate.php</file>
+	<file>cokama-migrate.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 
@@ -26,14 +26,22 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="IWorksIE"/>
-				<element value="iwiemg"/>
-				<element value="IWIEMG"/>
-				<element value="iworks_tools"/>
+				<element value="Cokama"/>
+				<element value="cokama_mg"/>
+				<element value="COKAMA_MG"/>
+				<element value="cokama_tools"/>
 			</property>
 		</properties>
 	</rule>
 
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="cokama-migrate"/>
+			</property>
+		</properties>
+	</rule>
 	<rule ref="PHPCompatibilityWP"/>
 	<config name="testVersion" value="7.4-"/>
 	<config name="minimum_supported_wp_version" value="6.5"/>

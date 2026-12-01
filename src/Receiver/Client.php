@@ -2,12 +2,12 @@
 /**
  * Signed HTTP client for talking to the giving site.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Receiver;
+namespace Cokama\Migrate\Receiver;
 
-use IWorksIE\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\MigrationKey;
 
 /**
  * Sends signed JSON POSTs to the giving site's REST endpoints. Not final so tests can route calls in-process.
@@ -48,8 +48,8 @@ class Client {
 	 * Call an endpoint.
 	 *
 	 * Returns the decoded JSON on success, or a WP_Error whose code is either the
-	 * giving site's error code (e.g. iwiemg_unknown_key) or one of:
-	 * iwiemg_http (network), iwiemg_redirect, iwiemg_no_route, iwiemg_bad_response.
+	 * giving site's error code (e.g. cokama_mg_unknown_key) or one of:
+	 * cokama_mg_http (network), cokama_mg_redirect, cokama_mg_no_route, cokama_mg_bad_response.
 	 *
 	 * @param string              $route   Endpoint name.
 	 * @param array<string,mixed> $payload Body.
@@ -69,7 +69,7 @@ class Client {
 		 * @param bool   $verify Default true.
 		 * @param string $url    Request URL.
 		 */
-		$sslverify = (bool) apply_filters( 'iwiemg_sslverify', true, $url );
+		$sslverify = (bool) apply_filters( 'cokama_mg_sslverify', true, $url );
 
 		$response = wp_remote_post(
 			$url,
@@ -78,19 +78,19 @@ class Client {
 				'redirection' => 0,
 				'sslverify'   => $sslverify,
 				'headers'     => array(
-					'Content-Type'       => 'application/json',
-					'Accept'             => 'application/json',
-					'X-Iwiemg-Key'       => $this->key['i'],
-					'X-Iwiemg-Time'      => $time,
-					'X-Iwiemg-Seq'       => $seq,
-					'X-Iwiemg-Signature' => MigrationKey::sign( $this->key['s'], $route, $time, $seq, $body ),
+					'Content-Type'          => 'application/json',
+					'Accept'                => 'application/json',
+					'X-Cokama-Mg-Key'       => $this->key['i'],
+					'X-Cokama-Mg-Time'      => $time,
+					'X-Cokama-Mg-Seq'       => $seq,
+					'X-Cokama-Mg-Signature' => MigrationKey::sign( $this->key['s'], $route, $time, $seq, $body ),
 				),
 				'body'        => $body,
 			)
 		);
 
 		if ( is_wp_error( $response ) ) {
-			return new \WP_Error( 'iwiemg_http', $response->get_error_message() );
+			return new \WP_Error( 'cokama_mg_http', $response->get_error_message() );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
@@ -98,18 +98,18 @@ class Client {
 		$json = json_decode( $raw, true );
 
 		if ( $code >= 300 && $code < 400 ) {
-			return new \WP_Error( 'iwiemg_redirect', (string) wp_remote_retrieve_header( $response, 'location' ), array( 'status' => $code ) );
+			return new \WP_Error( 'cokama_mg_redirect', (string) wp_remote_retrieve_header( $response, 'location' ), array( 'status' => $code ) );
 		}
 		if ( $code >= 400 ) {
 			if ( is_array( $json ) && isset( $json['code'] ) && is_string( $json['code'] ) ) {
-				$err_code = 'rest_no_route' === $json['code'] ? 'iwiemg_no_route' : $json['code'];
+				$err_code = 'rest_no_route' === $json['code'] ? 'cokama_mg_no_route' : $json['code'];
 				$data     = isset( $json['data'] ) && is_array( $json['data'] ) ? $json['data'] : array();
 				return new \WP_Error( $err_code, isset( $json['message'] ) ? (string) $json['message'] : '', array_merge( $data, array( 'status' => $code ) ) );
 			}
-			return new \WP_Error( 404 === $code ? 'iwiemg_no_route' : 'iwiemg_http', 'HTTP ' . $code, array( 'status' => $code ) );
+			return new \WP_Error( 404 === $code ? 'cokama_mg_no_route' : 'cokama_mg_http', 'HTTP ' . $code, array( 'status' => $code ) );
 		}
 		if ( ! is_array( $json ) ) {
-			return new \WP_Error( 'iwiemg_bad_response', 'The other site did not return JSON. A security plugin, firewall or maintenance page may be in the way.', array( 'status' => $code ) );
+			return new \WP_Error( 'cokama_mg_bad_response', 'The other site did not return JSON. A security plugin, firewall or maintenance page may be in the way.', array( 'status' => $code ) );
 		}
 		return $json;
 	}
@@ -122,12 +122,12 @@ class Client {
 	 */
 	public static function is_transient( \WP_Error $error ) {
 		$code = (string) $error->get_error_code();
-		if ( 'iwiemg_replay' === $code ) {
+		if ( 'cokama_mg_replay' === $code ) {
 			return true;
 		}
 		$data   = $error->get_error_data();
 		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
-		if ( 0 === $status && 'iwiemg_http' === $code ) {
+		if ( 0 === $status && 'cokama_mg_http' === $code ) {
 			return true;
 		}
 		return 408 === $status || 429 === $status || $status >= 500;
@@ -143,49 +143,49 @@ class Client {
 		$code = (string) $error->get_error_code();
 		$msg  = (string) $error->get_error_message();
 		switch ( $code ) {
-			case 'iwiemg_http':
+			case 'cokama_mg_http':
 				return array(
 					/* translators: %s: technical error message */
-					sprintf( __( 'This site could not reach the other site (%s).', 'iworksie-migrate' ), $msg ),
-					__( 'Check the other site is online and that this server can make outgoing HTTPS requests. If the other site is a local development site with a self-signed certificate, see the FAQ about the iwiemg_sslverify filter.', 'iworksie-migrate' ),
+					sprintf( __( 'This site could not reach the other site (%s).', 'cokama-migrate' ), $msg ),
+					__( 'Check the other site is online and that this server can make outgoing HTTPS requests. If the other site is a local development site with a self-signed certificate, see the FAQ about the cokama_mg_sslverify filter.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_redirect':
+			case 'cokama_mg_redirect':
 				return array(
 					/* translators: %s: redirect target URL */
-					sprintf( __( 'The other site redirected the request to %s.', 'iworksie-migrate' ), '' !== $msg ? $msg : __( 'another address', 'iworksie-migrate' ) ),
-					__( 'This usually means its WordPress Address setting does not match the address it is really served from (for example http vs https, or www vs no www). Fix the address in Settings > General on the other site, then create a new key.', 'iworksie-migrate' ),
+					sprintf( __( 'The other site redirected the request to %s.', 'cokama-migrate' ), '' !== $msg ? $msg : __( 'another address', 'cokama-migrate' ) ),
+					__( 'This usually means its WordPress Address setting does not match the address it is really served from (for example http vs https, or www vs no www). Fix the address in Settings > General on the other site, then create a new key.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_no_route':
+			case 'cokama_mg_no_route':
 				return array(
-					__( 'The other site answered, but iWorks.ie Migrate is not active there, or its REST API is blocked.', 'iworksie-migrate' ),
-					__( 'Install and activate iWorks.ie Migrate on the other site. If it is already active, check for a security plugin that disables the WordPress REST API for visitors and allow the iworksie-migrate route.', 'iworksie-migrate' ),
+					__( 'The other site answered, but Cokama Migrate is not active there, or its REST API is blocked.', 'cokama-migrate' ),
+					__( 'Install and activate Cokama Migrate on the other site. If it is already active, check for a security plugin that disables the WordPress REST API for visitors and allow the cokama-migrate route.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_not_enabled':
-			case 'iwiemg_unknown_key':
+			case 'cokama_mg_not_enabled':
+			case 'cokama_mg_unknown_key':
 				return array(
-					__( 'The other site no longer accepts this key. It has expired, been revoked or been replaced by a newer key.', 'iworksie-migrate' ),
-					__( 'On the other site go to iWorks Tools > Migrate > Let another site copy this one, create a new key and paste it here.', 'iworksie-migrate' ),
+					__( 'The other site no longer accepts this key. It has expired, been revoked or been replaced by a newer key.', 'cokama-migrate' ),
+					__( 'On the other site go to Cokama Tools > Migrate > Let another site copy this one, create a new key and paste it here.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_bad_signature':
+			case 'cokama_mg_bad_signature':
 				return array(
-					__( 'The other site rejected the key\'s signature. The key may have been copied incompletely.', 'iworksie-migrate' ),
-					__( 'Copy the whole key again with the Copy button on the other site and paste it here.', 'iworksie-migrate' ),
+					__( 'The other site rejected the key\'s signature. The key may have been copied incompletely.', 'cokama-migrate' ),
+					__( 'Copy the whole key again with the Copy button on the other site and paste it here.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_clock_skew':
+			case 'cokama_mg_clock_skew':
 				return array(
-					__( 'The clocks on the two servers are more than 15 minutes apart, so requests are refused for safety.', 'iworksie-migrate' ),
-					__( 'Ask your host to correct the server time (NTP) on whichever server is wrong.', 'iworksie-migrate' ),
+					__( 'The clocks on the two servers are more than 15 minutes apart, so requests are refused for safety.', 'cokama-migrate' ),
+					__( 'Ask your host to correct the server time (NTP) on whichever server is wrong.', 'cokama-migrate' ),
 				);
-			case 'iwiemg_bad_response':
+			case 'cokama_mg_bad_response':
 				return array(
-					__( 'The other site sent back something that was not a valid answer.', 'iworksie-migrate' ),
-					__( 'A firewall, CDN challenge page, maintenance mode or security plugin on the other site may be intercepting requests. Allow requests to /wp-json/iworksie-migrate/ and try again.', 'iworksie-migrate' ),
+					__( 'The other site sent back something that was not a valid answer.', 'cokama-migrate' ),
+					__( 'A firewall, CDN challenge page, maintenance mode or security plugin on the other site may be intercepting requests. Allow requests to /wp-json/cokama-migrate/ and try again.', 'cokama-migrate' ),
 				);
 			default:
 				return array(
 					/* translators: 1: error code, 2: error message */
-					sprintf( __( 'The other site returned an error: %1$s %2$s', 'iworksie-migrate' ), $code, $msg ),
-					__( 'Try again in a few minutes. If it keeps happening, run iWorks.ie Health Check on both sites.', 'iworksie-migrate' ),
+					sprintf( __( 'The other site returned an error: %1$s %2$s', 'cokama-migrate' ), $code, $msg ),
+					__( 'Try again in a few minutes. If it keeps happening, run Cokama Health Check on both sites.', 'cokama-migrate' ),
 				);
 		}
 	}

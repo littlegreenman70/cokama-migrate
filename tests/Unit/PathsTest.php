@@ -2,18 +2,18 @@
 /**
  * Path validation and copy rules.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Tests\Unit;
+namespace Cokama\Migrate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\Migrate\Support\Paths;
+use Cokama\Migrate\Support\Paths;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\Migrate\Support\Paths
+ * @covers \Cokama\Migrate\Support\Paths
  */
 final class PathsTest extends TestCase {
 
@@ -57,10 +57,10 @@ final class PathsTest extends TestCase {
 		$this->assertSame( 'executable', Paths::blocked_reason( 'x.phar' ) );
 		$this->assertSame( 'server_config', Paths::blocked_reason( 'woocommerce_uploads/.htaccess' ) );
 		$this->assertSame( 'server_config', Paths::blocked_reason( '.user.ini' ) );
-		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/b.jpg.iwiemg-part' ) );
-		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/b.jpg.iwiemg-old' ) );
-		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/photo.jpg.iwiemg-old-AbCd1234' ) );
-		$this->assertSame( '', Paths::blocked_reason( 'a/photo.jpg.iwiemg-old-toolong12' ) );
+		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/b.jpg.cokama-mg-part' ) );
+		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/b.jpg.cokama-mg-old' ) );
+		$this->assertSame( 'part_file', Paths::blocked_reason( 'a/photo.jpg.cokama-mg-old-AbCd1234' ) );
+		$this->assertSame( '', Paths::blocked_reason( 'a/photo.jpg.cokama-mg-old-toolong12' ) );
 	}
 
 	public function test_does_not_block_ordinary_media() {
@@ -93,7 +93,7 @@ final class PathsTest extends TestCase {
 	}
 
 	public function test_unsafe_read_reason_refuses_hardlinks() {
-		$dir = sys_get_temp_dir() . '/iwiemg-paths-' . uniqid();
+		$dir = sys_get_temp_dir() . '/cokama-mg-paths-' . uniqid();
 		mkdir( $dir, 0777, true );
 		$dir  = realpath( $dir );
 		$real = $dir . '/photo.jpg';
@@ -116,8 +116,8 @@ final class PathsTest extends TestCase {
 		$this->assertTrue( Paths::ip_is_private( '10.0.0.5' ) );
 		$this->assertTrue( Paths::ip_is_private( '192.168.1.1' ) );
 		$this->assertFalse( Paths::ip_is_private( '8.8.8.8' ) );
-		$this->assertTrue( Paths::url_is_private( 'http://localhost/wp-json/iworksie-migrate/v1/' ) );
-		$this->assertTrue( Paths::url_is_private( 'https://site.local/wp-json/iworksie-migrate/v1/' ) );
+		$this->assertTrue( Paths::url_is_private( 'http://localhost/wp-json/cokama-migrate/v1/' ) );
+		$this->assertTrue( Paths::url_is_private( 'https://site.local/wp-json/cokama-migrate/v1/' ) );
 		$this->assertTrue( Paths::url_is_private( 'http://192.168.0.10/wp-json/' ) );
 		$this->assertFalse( Paths::url_is_private( 'https://8.8.8.8/wp-json/' ) );
 	}
@@ -136,7 +136,7 @@ final class PathsTest extends TestCase {
 	}
 
 	public function test_safe_filesize_reads_normal_files() {
-		$path = tempnam( sys_get_temp_dir(), 'iwiemg' );
+		$path = tempnam( sys_get_temp_dir(), 'cokama_mg' );
 		file_put_contents( $path, 'abcd' );
 		$this->assertSame( 4, Paths::safe_filesize( $path ) );
 		unlink( $path );
@@ -146,7 +146,7 @@ final class PathsTest extends TestCase {
 		Monkey\setUp();
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $hook, $value ) {
-				return 'iwiemg_php_int_size' === $hook ? 4 : $value;
+				return 'cokama_mg_php_int_size' === $hook ? 4 : $value;
 			}
 		);
 		$this->assertFalse( Paths::size_exceeds_int_max( 100 ) );
@@ -160,10 +160,10 @@ final class PathsTest extends TestCase {
 		Monkey\setUp();
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $hook, $value ) {
-				return 'iwiemg_php_int_size' === $hook ? 4 : $value;
+				return 'cokama_mg_php_int_size' === $hook ? 4 : $value;
 			}
 		);
-		$path = sys_get_temp_dir() . '/iwiemg-sparse-' . uniqid();
+		$path = sys_get_temp_dir() . '/cokama-mg-sparse-' . uniqid();
 		// Sparse ~3 GiB file: seek past 2 GB succeeds and fread returns 2 bytes.
 		$handle = fopen( $path, 'wb' );
 		$this->assertNotFalse( $handle );
@@ -172,7 +172,7 @@ final class PathsTest extends TestCase {
 		$this->assertNull( Paths::safe_filesize( $path ) );
 		unlink( $path );
 
-		$small = tempnam( sys_get_temp_dir(), 'iwiemg' );
+		$small = tempnam( sys_get_temp_dir(), 'cokama_mg' );
 		file_put_contents( $small, 'ok' );
 		$this->assertSame( 2, Paths::safe_filesize( $small ) );
 		unlink( $small );
@@ -181,7 +181,7 @@ final class PathsTest extends TestCase {
 
 	public function test_unsafe_read_reason_allows_hardlinks_via_filter() {
 		Monkey\setUp();
-		$dir = sys_get_temp_dir() . '/iwiemg-paths-allow-' . uniqid();
+		$dir = sys_get_temp_dir() . '/cokama-mg-paths-allow-' . uniqid();
 		mkdir( $dir, 0777, true );
 		$dir  = realpath( $dir );
 		$real = $dir . '/photo.jpg';
@@ -195,7 +195,7 @@ final class PathsTest extends TestCase {
 		}
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $hook, $value ) {
-				return 'iwiemg_allow_hardlinks' === $hook ? true : $value;
+				return 'cokama_mg_allow_hardlinks' === $hook ? true : $value;
 			}
 		);
 		$this->assertSame( '', Paths::unsafe_read_reason( $hard, $dir ) );

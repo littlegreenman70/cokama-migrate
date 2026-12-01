@@ -2,14 +2,14 @@
 /**
  * Pre-flight checks on both sites before copying.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Receiver;
+namespace Cokama\Migrate\Receiver;
 
-use IWorksIE\Migrate\Support\MigrationKey;
-use IWorksIE\Migrate\Support\Paths;
-use IWorksIE\Migrate\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\Paths;
+use Cokama\Migrate\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Validates a pasted key, contacts the giving site and checks this site can receive.
@@ -30,10 +30,10 @@ final class Preflight {
 
 		if ( null === $key && null === $client ) {
 			$results[] = Result::critical(
-				__( 'Migration key', 'iworksie-migrate' ),
-				__( 'That does not look like an iWorks.ie Migrate key.', 'iworksie-migrate' ),
+				__( 'Migration key', 'cokama-migrate' ),
+				__( 'That does not look like an Cokama Migrate key.', 'cokama-migrate' ),
 				array(
-					'fix' => __( 'On the site you are copying from, go to iWorks Tools > Migrate > Let another site copy this one, create a key, press Copy and paste it here. Keys start with "iwiemg1."', 'iworksie-migrate' ),
+					'fix' => __( 'On the site you are copying from, go to Cokama Tools > Migrate > Let another site copy this one, create a key, press Copy and paste it here. Keys start with "cokama_mg1."', 'cokama-migrate' ),
 				)
 			);
 			return array(
@@ -46,21 +46,21 @@ final class Preflight {
 			$client = new Client( $key );
 		}
 
-		$hello = null === $client ? new \WP_Error( 'iwiemg_http', 'no client' ) : $client->call( 'hello', array(), 15 );
+		$hello = null === $client ? new \WP_Error( 'cokama_mg_http', 'no client' ) : $client->call( 'hello', array(), 15 );
 		if ( is_wp_error( $hello ) ) {
 			$explained = Client::explain( $hello );
 			$results[] = Result::critical(
-				__( 'Connection to the other site', 'iworksie-migrate' ),
+				__( 'Connection to the other site', 'cokama-migrate' ),
 				$explained[0],
 				array( 'fix' => $explained[1] )
 			);
 		} else {
 			$giver     = $hello;
 			$results[] = Result::good(
-				__( 'Connection to the other site', 'iworksie-migrate' ),
+				__( 'Connection to the other site', 'cokama-migrate' ),
 				sprintf(
 					/* translators: 1: site name, 2: site address */
-					__( 'Connected to %1$s (%2$s) and the key was accepted.', 'iworksie-migrate' ),
+					__( 'Connected to %1$s (%2$s) and the key was accepted.', 'cokama-migrate' ),
 					isset( $hello['name'] ) ? (string) $hello['name'] : '',
 					isset( $hello['home'] ) ? (string) $hello['home'] : ''
 				)
@@ -68,47 +68,47 @@ final class Preflight {
 
 			if ( ! isset( $hello['protocol'] ) || MigrationKey::PROTOCOL !== (int) $hello['protocol'] ) {
 				$results[] = Result::critical(
-					__( 'Plugin versions', 'iworksie-migrate' ),
-					__( 'The two sites run versions of iWorks.ie Migrate that cannot talk to each other.', 'iworksie-migrate' ),
-					array( 'fix' => __( 'Update iWorks.ie Migrate on both sites to the latest version.', 'iworksie-migrate' ) )
+					__( 'Plugin versions', 'cokama-migrate' ),
+					__( 'The two sites run versions of Cokama Migrate that cannot talk to each other.', 'cokama-migrate' ),
+					array( 'fix' => __( 'Update Cokama Migrate on both sites to the latest version.', 'cokama-migrate' ) )
 				);
 			}
 
 			$giver_home = isset( $hello['home'] ) ? untrailingslashit( (string) $hello['home'] ) : '';
 			if ( '' !== $giver_home && self::same_site( $giver_home, home_url() ) ) {
 				$results[] = Result::critical(
-					__( 'Same site', 'iworksie-migrate' ),
-					__( 'This key belongs to this same site. Copying a site onto itself would do nothing useful.', 'iworksie-migrate' ),
-					array( 'fix' => __( 'Create the key on the site you want to copy from, and paste it into the site you want to copy to.', 'iworksie-migrate' ) )
+					__( 'Same site', 'cokama-migrate' ),
+					__( 'This key belongs to this same site. Copying a site onto itself would do nothing useful.', 'cokama-migrate' ),
+					array( 'fix' => __( 'Create the key on the site you want to copy from, and paste it into the site you want to copy to.', 'cokama-migrate' ) )
 				);
 			}
 
 			if ( empty( $hello['uploads_readable'] ) ) {
 				$results[] = Result::critical(
-					__( 'Uploads folder on the other site', 'iworksie-migrate' ),
-					__( 'The other site cannot read its own uploads folder.', 'iworksie-migrate' ),
-					array( 'fix' => __( 'Ask the other site\'s host to check the permissions of wp-content/uploads.', 'iworksie-migrate' ) )
+					__( 'Uploads folder on the other site', 'cokama-migrate' ),
+					__( 'The other site cannot read its own uploads folder.', 'cokama-migrate' ),
+					array( 'fix' => __( 'Ask the other site\'s host to check the permissions of wp-content/uploads.', 'cokama-migrate' ) )
 				);
 			}
 
 			if ( 'https' !== wp_parse_url( $client->giver_rest(), PHP_URL_SCHEME ) ) {
 				$results[] = Result::recommended(
-					__( 'Encryption', 'iworksie-migrate' ),
-					__( 'The other site uses http, not https, so files travel unencrypted.', 'iworksie-migrate' ),
+					__( 'Encryption', 'cokama-migrate' ),
+					__( 'The other site uses http, not https, so files travel unencrypted.', 'cokama-migrate' ),
 					array(
-						'why' => __( 'Anyone on the network path could read the files as they are copied. The key itself is never sent, so they cannot reuse it.', 'iworksie-migrate' ),
-						'fix' => __( 'Fine for a local or private network. For public sites, enable HTTPS on the other site and create a new key.', 'iworksie-migrate' ),
+						'why' => __( 'Anyone on the network path could read the files as they are copied. The key itself is never sent, so they cannot reuse it.', 'cokama-migrate' ),
+						'fix' => __( 'Fine for a local or private network. For public sites, enable HTTPS on the other site and create a new key.', 'cokama-migrate' ),
 					)
 				);
 			}
 
 			if ( Paths::url_is_private( $client->giver_rest() ) ) {
 				$results[] = Result::recommended(
-					__( 'Private network address', 'iworksie-migrate' ),
-					__( 'The key points at a private, loopback or local address. This site will contact that address directly.', 'iworksie-migrate' ),
+					__( 'Private network address', 'cokama-migrate' ),
+					__( 'The key points at a private, loopback or local address. This site will contact that address directly.', 'cokama-migrate' ),
 					array(
-						'why' => __( 'That is normal for LAN and local development migrations, but a mistaken or malicious key can make this server request an internal host.', 'iworksie-migrate' ),
-						'fix' => __( 'Only continue if you trust the key and expected a local or private target. For public sites, paste a key whose REST URL uses a public hostname.', 'iworksie-migrate' ),
+						'why' => __( 'That is normal for LAN and local development migrations, but a mistaken or malicious key can make this server request an internal host.', 'cokama-migrate' ),
+						'fix' => __( 'Only continue if you trust the key and expected a local or private target. For public sites, paste a key whose REST URL uses a public hostname.', 'cokama-migrate' ),
 					)
 				);
 			}
@@ -116,11 +116,11 @@ final class Preflight {
 			$giver_int_size = isset( $hello['php_int_size'] ) ? (int) $hello['php_int_size'] : 8;
 			if ( PHP_INT_SIZE < 8 || $giver_int_size < 8 ) {
 				$results[] = Result::recommended(
-					__( '64-bit PHP', 'iworksie-migrate' ),
-					__( 'At least one of the two sites runs 32-bit PHP. Files larger than about 2 GB cannot be listed or copied reliably on that build.', 'iworksie-migrate' ),
+					__( '64-bit PHP', 'cokama-migrate' ),
+					__( 'At least one of the two sites runs 32-bit PHP. Files larger than about 2 GB cannot be listed or copied reliably on that build.', 'cokama-migrate' ),
 					array(
-						'why' => __( 'On 32-bit PHP, file sizes and byte offsets wrap above 2 GB, so a large Media Library can fail or loop.', 'iworksie-migrate' ),
-						'fix' => __( 'Use 64-bit PHP on both sites for libraries that may contain files over 2 GB. Smaller libraries can still copy on 32-bit PHP.', 'iworksie-migrate' ),
+						'why' => __( 'On 32-bit PHP, file sizes and byte offsets wrap above 2 GB, so a large Media Library can fail or loop.', 'cokama-migrate' ),
+						'fix' => __( 'Use 64-bit PHP on both sites for libraries that may contain files over 2 GB. Smaller libraries can still copy on 32-bit PHP.', 'cokama-migrate' ),
 					)
 				);
 			}
@@ -129,20 +129,20 @@ final class Preflight {
 			$here_intl  = class_exists( '\Normalizer' );
 			if ( ! $giver_intl || ! $here_intl ) {
 				$results[] = Result::info(
-					__( 'File name Unicode forms', 'iworksie-migrate' ),
-					__( 'The PHP intl extension is missing on at least one site, so Unicode file name forms cannot be detected.', 'iworksie-migrate' ),
+					__( 'File name Unicode forms', 'cokama-migrate' ),
+					__( 'The PHP intl extension is missing on at least one site, so Unicode file name forms cannot be detected.', 'cokama-migrate' ),
 					array(
-						'why' => __( 'A macOS site often stores NFD file names while a Linux site stores NFC. The same visible name can then look like two different files.', 'iworksie-migrate' ),
-						'fix' => __( 'Install the intl extension where possible. This version does not rewrite names; it copies and compares them as raw bytes.', 'iworksie-migrate' ),
+						'why' => __( 'A macOS site often stores NFD file names while a Linux site stores NFC. The same visible name can then look like two different files.', 'cokama-migrate' ),
+						'fix' => __( 'Install the intl extension where possible. This version does not rewrite names; it copies and compares them as raw bytes.', 'cokama-migrate' ),
 					)
 				);
 			} else {
 				$results[] = Result::info(
-					__( 'File name Unicode forms', 'iworksie-migrate' ),
-					__( 'File names are copied as raw bytes. This version detects non-NFC names but does not rewrite them.', 'iworksie-migrate' ),
+					__( 'File name Unicode forms', 'cokama-migrate' ),
+					__( 'File names are copied as raw bytes. This version detects non-NFC names but does not rewrite them.', 'cokama-migrate' ),
 					array(
-						'why' => __( 'A macOS giver (NFD) and a Linux receiver (NFC) can keep lookalike duplicates or fail a later verify if tools normalize names differently.', 'iworksie-migrate' ),
-						'fix' => __( 'Prefer matching Unicode forms on both filesystems when you can. No action is required for ASCII-only Media Libraries.', 'iworksie-migrate' ),
+						'why' => __( 'A macOS giver (NFD) and a Linux receiver (NFC) can keep lookalike duplicates or fail a later verify if tools normalize names differently.', 'cokama-migrate' ),
+						'fix' => __( 'Prefer matching Unicode forms on both filesystems when you can. No action is required for ASCII-only Media Libraries.', 'cokama-migrate' ),
 					)
 				);
 			}
@@ -155,28 +155,28 @@ final class Preflight {
 		$base         = Paths::uploads_base( true );
 		if ( '' === $base || ! wp_is_writable( $base ) ) {
 			$results[] = Result::critical(
-				__( 'Uploads folder on this site', 'iworksie-migrate' ),
-				__( 'This site\'s uploads folder is missing or not writable.', 'iworksie-migrate' ),
+				__( 'Uploads folder on this site', 'cokama-migrate' ),
+				__( 'This site\'s uploads folder is missing or not writable.', 'cokama-migrate' ),
 				array(
 					'fix' => sprintf(
 						/* translators: %s: uploads path relative to the site root */
-						__( 'Ask your host to make %s writable by the web server.', 'iworksie-migrate' ),
+						__( 'Ask your host to make %s writable by the web server.', 'cokama-migrate' ),
 						$display_path
 					),
 				)
 			);
 		} else {
 			$results[] = Result::good(
-				__( 'Uploads folder on this site', 'iworksie-migrate' ),
-				__( 'This site\'s uploads folder is writable.', 'iworksie-migrate' )
+				__( 'Uploads folder on this site', 'cokama-migrate' ),
+				__( 'This site\'s uploads folder is writable.', 'cokama-migrate' )
 			);
 			$free      = function_exists( 'disk_free_space' ) ? @disk_free_space( $base ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			$results[] = Result::info(
-				__( 'Disk space on this site', 'iworksie-migrate' ),
+				__( 'Disk space on this site', 'cokama-migrate' ),
 				false === $free
-					? __( 'This server does not report free disk space. The copy will stop cleanly if the disk fills up.', 'iworksie-migrate' )
+					? __( 'This server does not report free disk space. The copy will stop cleanly if the disk fills up.', 'cokama-migrate' )
 					/* translators: %s: free space */
-					: sprintf( __( '%s free. The exact space needed is checked after the files are listed, before anything is copied.', 'iworksie-migrate' ), size_format( (int) $free ) )
+					: sprintf( __( '%s free. The exact space needed is checked after the files are listed, before anything is copied.', 'cokama-migrate' ), size_format( (int) $free ) )
 			);
 		}
 

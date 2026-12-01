@@ -2,13 +2,13 @@
 /**
  * Migration key encoding and request signing.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Support;
+namespace Cokama\Migrate\Support;
 
 /**
- * A migration key is "iwiemg1." + base64url(JSON) holding the giving site's
+ * A migration key is "cokama_mg1." + base64url(JSON) holding the giving site's
  * REST base URL, a key id and a shared secret. The secret never travels in a
  * request: every request carries an HMAC-SHA256 signature instead.
  */
@@ -26,7 +26,7 @@ final class MigrationKey {
 	 *
 	 * @var string
 	 */
-	const PREFIX = 'iwiemg1.';
+	const PREFIX = 'cokama_mg1.';
 
 	/**
 	 * Allowed clock difference between the two sites, in seconds.
@@ -106,7 +106,7 @@ final class MigrationKey {
 	 * @return string
 	 */
 	public static function canonical( $route, $time, $seq, $body ) {
-		return 'iwiemg' . self::PROTOCOL . "\n" . $route . "\n" . $time . "\n" . $seq . "\n" . hash( 'sha256', (string) $body );
+		return 'cokama_mg' . self::PROTOCOL . "\n" . $route . "\n" . $time . "\n" . $seq . "\n" . hash( 'sha256', (string) $body );
 	}
 
 	/**

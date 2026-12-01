@@ -5,7 +5,7 @@ parameters:
 	level: 6
 	treatPhpDocTypesAsCertain: false
 	paths:
-		- iworksie-migrate.php
+		- cokama-migrate.php
 		- uninstall.php
 		- src
 	bootstrapFiles:

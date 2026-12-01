@@ -4,6 +4,7 @@ Choices made while building v1.0.0 overnight without Cormac's input (he asked fo
 
 | Date (Europe/Dublin) | Decision | Reason |
 |----------------------|----------|--------|
+| 2026-12-01 | Rename to Cokama Migrate 1.2.20 (`cokama-migrate`). | wordpress.org pending review: iWorks.ie overlaps another publisher. |
 | 2026-11-26 | v1 scope = **Media Library files only** (`wp-content/uploads`), pulled site to site | Handover brief's phasing (v1 media, v2 full files, v3 DB + search-replace). Uploads is the part archive tools fail on (disk space, upload caps). |
 | 2026-11-26 | Receiver **pulls** from giver over the giver's REST API; giver is read-only | Build plan: direct streaming, no archive, no third party. Pull keeps every write on the site whose admin started it. |
 | 2026-11-26 | Pairing key = `iwiemg1.` + base64url JSON {REST URL, home, key id, secret}; one active key per site; lifetimes 1h / 24h (default) / 7d; shown once | Like UpdraftPlus's migration key, but expiring and single-use display. |

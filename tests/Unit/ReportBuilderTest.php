@@ -2,18 +2,18 @@
 /**
  * Report builder notes.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Tests\Unit;
+namespace Cokama\Migrate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\Migrate\Receiver\ReportBuilder;
+use Cokama\Migrate\Receiver\ReportBuilder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\Migrate\Receiver\ReportBuilder
+ * @covers \Cokama\Migrate\Receiver\ReportBuilder
  */
 final class ReportBuilderTest extends TestCase {
 

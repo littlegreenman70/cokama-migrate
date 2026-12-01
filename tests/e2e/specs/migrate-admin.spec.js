@@ -2,10 +2,10 @@
 const { test, expect } = require('@playwright/test');
 const { createAuthCookies } = require('../helpers/wp-auth');
 
-const RECEIVE_URL = '/wp-admin/admin.php?page=iworksie-migrate';
-const GIVE_URL = '/wp-admin/admin.php?page=iworksie-migrate&tab=give';
+const RECEIVE_URL = '/wp-admin/admin.php?page=cokama-migrate';
+const GIVE_URL = '/wp-admin/admin.php?page=cokama-migrate&tab=give';
 
-test.describe('iWorks.ie Migrate admin', () => {
+test.describe('Cokama Migrate admin', () => {
 	/** @type {string[]} */
 	const ourConsoleErrors = [];
 
@@ -15,13 +15,13 @@ test.describe('iWorks.ie Migrate admin', () => {
 		page.on('console', (msg) => {
 			if (msg.type() !== 'error') return;
 			const text = msg.text();
-			if (/iwiemg|iworksie-migrate|iwt-core/i.test(text)) {
+			if (/cokama_mg|cokama-migrate|iwt-core/i.test(text)) {
 				ourConsoleErrors.push(text);
 			}
 		});
 		page.on('pageerror', (err) => {
 			const text = String(err);
-			if (/iwiemg|iworksie-migrate|iwt-core/i.test(text)) {
+			if (/cokama_mg|cokama-migrate|iwt-core/i.test(text)) {
 				ourConsoleErrors.push(text);
 			}
 		});
@@ -33,9 +33,9 @@ test.describe('iWorks.ie Migrate admin', () => {
 		await expect(page.locator('.iwt-page__header')).toBeVisible();
 		await expect(page.locator('.iwt-notices')).toHaveCount(1);
 		await expect(page.getByRole('heading', { name: /Migrate/i }).first()).toBeVisible();
-		await expect(page.locator('#iwiemg-key')).toBeVisible();
-		await expect(page.locator('[data-iwiemg-preflight]')).toBeVisible();
-		await expect(page.locator('[data-iwiemg-step2]')).toHaveCount(1);
+		await expect(page.locator('#cokama-mg-key')).toBeVisible();
+		await expect(page.locator('[data-cokama-mg-preflight]')).toBeVisible();
+		await expect(page.locator('[data-cokama-mg-step2]')).toHaveCount(1);
 
 		await expect(page.locator('link[href*="iwt-core.css"]').first()).toHaveCount(1);
 		await expect(page.locator('script[src*="iwt-core.js"]').first()).toHaveCount(1);
@@ -62,8 +62,8 @@ test.describe('iWorks.ie Migrate admin', () => {
 		await expect(page.locator('.iwt-page')).toBeVisible({ timeout: 30000 });
 		await expect(page.locator('.iwt-page__header')).toBeVisible();
 		await expect(page.getByRole('heading', { name: /Migration key/i })).toBeVisible();
-		await expect(page.locator('[data-iwiemg-key-create]')).toBeVisible();
-		await expect(page.locator('[data-iwiemg-key-revoke]')).toHaveCount(1);
+		await expect(page.locator('[data-cokama-mg-key-create]')).toBeVisible();
+		await expect(page.locator('[data-cokama-mg-key-revoke]')).toHaveCount(1);
 		await expect(page.locator('link[href*="iwt-core.css"]').first()).toHaveCount(1);
 		await expect(page.locator('script[src*="iwt-core.js"]').first()).toHaveCount(1);
 		expect(ourConsoleErrors, ourConsoleErrors.join(' | ')).toHaveLength(0);

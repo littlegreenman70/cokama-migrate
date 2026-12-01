@@ -2,31 +2,31 @@
 /**
  * Plugin AJAX endpoints for the admin screens.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Admin;
+namespace Cokama\Migrate\Admin;
 
-use IWorksIE\Migrate\Giver\KeyStore;
-use IWorksIE\Migrate\Plugin;
-use IWorksIE\Migrate\Receiver\PullJob;
-use IWorksIE\Migrate\Receiver\Preflight;
-use IWorksIE\Migrate\Receiver\ReportBuilder;
-use IWorksIE\Migrate\Vendor\IWorksIE\Core\UI;
+use Cokama\Migrate\Giver\KeyStore;
+use Cokama\Migrate\Plugin;
+use Cokama\Migrate\Receiver\PullJob;
+use Cokama\Migrate\Receiver\Preflight;
+use Cokama\Migrate\Receiver\ReportBuilder;
+use Cokama\Migrate\Vendor\Cokama\Core\UI;
 
 /**
  * Key management, pre-flight and job status.
  */
 final class Ajax {
 
-	const NONCE = 'iwiemg_admin';
+	const NONCE = 'cokama_mg_admin';
 
 	/**
 	 * @return void
 	 */
 	public function hooks() {
 		foreach ( array( 'preflight', 'key_create', 'key_revoke', 'pull_status', 'pull_cleanup', 'forget_key' ) as $action ) {
-			add_action( 'wp_ajax_iwiemg_' . $action, array( $this, $action ) );
+			add_action( 'wp_ajax_cokama_mg_' . $action, array( $this, $action ) );
 		}
 	}
 
@@ -38,7 +38,7 @@ final class Ajax {
 	private function guard() {
 		check_ajax_referer( self::NONCE, 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Sorry, you are not allowed to do that.', 'iworksie-migrate' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Sorry, you are not allowed to do that.', 'cokama-migrate' ) ), 403 );
 		}
 	}
 
@@ -51,7 +51,7 @@ final class Ajax {
 		$this->guard();
 		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard().
 		if ( $this->job_running() ) {
-			wp_send_json_error( array( 'message' => __( 'A copy is already running. Cancel it first.', 'iworksie-migrate' ) ), 409 );
+			wp_send_json_error( array( 'message' => __( 'A copy is already running. Cancel it first.', 'cokama-migrate' ) ), 409 );
 		}
 		$check = Preflight::run( $key );
 		if ( $check['ok'] ) {
@@ -110,7 +110,7 @@ final class Ajax {
 	public function forget_key() {
 		$this->guard();
 		if ( $this->job_running() ) {
-			wp_send_json_error( array( 'message' => __( 'A copy is running. Cancel it first.', 'iworksie-migrate' ) ), 409 );
+			wp_send_json_error( array( 'message' => __( 'A copy is running. Cancel it first.', 'cokama-migrate' ) ), 409 );
 		}
 		delete_option( PullJob::KEY_OPTION );
 		wp_send_json_success( array() );

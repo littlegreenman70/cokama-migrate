@@ -2,17 +2,17 @@
 /**
  * Plugin bootstrap.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate;
+namespace Cokama\Migrate;
 
-use IWorksIE\Migrate\Admin\Ajax;
-use IWorksIE\Migrate\Admin\Screens;
-use IWorksIE\Migrate\Cli\Command;
-use IWorksIE\Migrate\Giver\Api;
-use IWorksIE\Migrate\Receiver\PullJob;
-use IWorksIE\Migrate\Vendor\IWorksIE\Core\Core;
+use Cokama\Migrate\Admin\Ajax;
+use Cokama\Migrate\Admin\Screens;
+use Cokama\Migrate\Cli\Command;
+use Cokama\Migrate\Giver\Api;
+use Cokama\Migrate\Receiver\PullJob;
+use Cokama\Migrate\Vendor\Cokama\Core\Core;
 
 /**
  * Singleton plugin entry.
@@ -58,19 +58,19 @@ final class Plugin {
 
 		$this->core = Core::boot(
 			array(
-				'plugin_file'   => IWIEMG_FILE,
-				'slug'          => 'iworksie-migrate',
-				'prefix'        => 'iwiemg',
-				'name'          => __( 'Migrate', 'iworksie-migrate' ),
-				'version'       => IWIEMG_VERSION,
-				'text_domain'   => 'iworksie-migrate',
+				'plugin_file'   => COKAMA_MG_FILE,
+				'slug'          => 'cokama-migrate',
+				'prefix'        => 'cokama_mg',
+				'name'          => __( 'Migrate', 'cokama-migrate' ),
+				'version'       => COKAMA_MG_VERSION,
+				'text_domain'   => 'cokama-migrate',
 				'capability'    => 'manage_options',
-				'wporg_url'     => 'https://wordpress.org/plugins/iworksie-migrate/',
-				'description'   => __( 'Copy the Media Library straight from one site to another: no archive, no third party, resumable, verified.', 'iworksie-migrate' ),
+				'wporg_url'     => 'https://wordpress.org/plugins/cokama-migrate/',
+				'description'   => __( 'Copy the Media Library straight from one site to another: no archive, no third party, resumable, verified.', 'cokama-migrate' ),
 				'icon'          => 'dashicons-migrate',
-				'tagline'       => __( 'Site to site, no archive, no third party. Never overwrites files unless you ask.', 'iworksie-migrate' ),
+				'tagline'       => __( 'Site to site, no archive, no third party. Never overwrites files unless you ask.', 'cokama-migrate' ),
 				'site_page_url' => 'https://iworks.ie/wp-tools/migrate/',
-				'service_line'  => __( 'Moving a whole site? iWorks can run the full migration for you →', 'iworksie-migrate' ),
+				'service_line'  => __( 'Moving a whole site? iWorks Ireland can run the full migration for you →', 'cokama-migrate' ),
 			)
 		);
 
@@ -78,9 +78,9 @@ final class Plugin {
 
 		$screens = new Screens( $this->core );
 		$this->core->menu()->add_submenu(
-			__( 'Migrate', 'iworksie-migrate' ),
-			__( 'Migrate', 'iworksie-migrate' ),
-			'iworksie-migrate',
+			__( 'Migrate', 'cokama-migrate' ),
+			__( 'Migrate', 'cokama-migrate' ),
+			'cokama-migrate',
 			array( $screens, 'render' )
 		);
 
@@ -101,48 +101,48 @@ final class Plugin {
 	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
-		if ( null === $this->core || false === strpos( (string) $hook, 'iworksie-migrate' ) ) {
+		if ( null === $this->core || false === strpos( (string) $hook, 'cokama-migrate' ) ) {
 			return;
 		}
 		wp_enqueue_script(
-			'iwiemg-admin',
-			IWIEMG_URL . 'assets/js/admin.js',
-			array( 'iwiemg-iwt-core' ),
-			IWIEMG_VERSION,
+			'cokama-mg-admin',
+			COKAMA_MG_URL . 'assets/js/admin.js',
+			array( 'cokama-mg-iwt-core' ),
+			COKAMA_MG_VERSION,
 			true
 		);
 		wp_localize_script(
-			'iwiemg-admin',
-			'iwiemgAdmin',
+			'cokama-mg-admin',
+			'cokama_mgAdmin',
 			array(
 				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 				'nonce'     => wp_create_nonce( Ajax::NONCE ),
-				'jobsNonce' => wp_create_nonce( 'iwiemg_jobs' ),
+				'jobsNonce' => wp_create_nonce( 'cokama_mg_jobs' ),
 				'jobId'     => PullJob::ID,
 				'strings'   => array(
-					'checking'      => __( 'Checking…', 'iworksie-migrate' ),
-					'check'         => __( 'Check connection', 'iworksie-migrate' ),
-					'pasteKey'      => __( 'Paste the key from the other site first.', 'iworksie-migrate' ),
-					'failedRequest' => __( 'The request to this site failed. Reload the page and try again.', 'iworksie-migrate' ),
-					'creating'      => __( 'Creating…', 'iworksie-migrate' ),
-					'createKey'     => __( 'Create key', 'iworksie-migrate' ),
-					'replaceKey'    => __( 'Replace key', 'iworksie-migrate' ),
-					'keyActive'     => __( 'A key is active.', 'iworksie-migrate' ),
-					'keyRevoked'    => __( 'Key revoked. Nobody can copy this site until you create a new one.', 'iworksie-migrate' ),
-					'confirmRevoke' => __( 'Revoke the key? Any copy in progress on the other site will stop.', 'iworksie-migrate' ),
-					'confirmCancel' => __( 'Cancel the copy? Files already copied stay; running it again skips them.', 'iworksie-migrate' ),
-					'paused'        => __( 'Paused because the other site stopped answering. Press Resume to carry on where it left off.', 'iworksie-migrate' ),
-					'cancelled'     => __( 'Cancelled. Files already copied stay in place.', 'iworksie-migrate' ),
-					'starting'      => __( 'Starting…', 'iworksie-migrate' ),
-					'viewReport'    => __( 'View full report', 'iworksie-migrate' ),
+					'checking'      => __( 'Checking…', 'cokama-migrate' ),
+					'check'         => __( 'Check connection', 'cokama-migrate' ),
+					'pasteKey'      => __( 'Paste the key from the other site first.', 'cokama-migrate' ),
+					'failedRequest' => __( 'The request to this site failed. Reload the page and try again.', 'cokama-migrate' ),
+					'creating'      => __( 'Creating…', 'cokama-migrate' ),
+					'createKey'     => __( 'Create key', 'cokama-migrate' ),
+					'replaceKey'    => __( 'Replace key', 'cokama-migrate' ),
+					'keyActive'     => __( 'A key is active.', 'cokama-migrate' ),
+					'keyRevoked'    => __( 'Key revoked. Nobody can copy this site until you create a new one.', 'cokama-migrate' ),
+					'confirmRevoke' => __( 'Revoke the key? Any copy in progress on the other site will stop.', 'cokama-migrate' ),
+					'confirmCancel' => __( 'Cancel the copy? Files already copied stay; running it again skips them.', 'cokama-migrate' ),
+					'paused'        => __( 'Paused because the other site stopped answering. Press Resume to carry on where it left off.', 'cokama-migrate' ),
+					'cancelled'     => __( 'Cancelled. Files already copied stay in place.', 'cokama-migrate' ),
+					'starting'      => __( 'Starting…', 'cokama-migrate' ),
+					'viewReport'    => __( 'View full report', 'cokama-migrate' ),
 				),
 			)
 		);
 		wp_enqueue_style(
-			'iwiemg-admin',
-			IWIEMG_URL . 'assets/css/admin.css',
-			array( 'iwiemg-iwt-core' ),
-			IWIEMG_VERSION
+			'cokama-mg-admin',
+			COKAMA_MG_URL . 'assets/css/admin.css',
+			array( 'cokama-mg-iwt-core' ),
+			COKAMA_MG_VERSION
 		);
 	}
 }

@@ -2,10 +2,10 @@
 /**
  * Resumable, deterministic directory listing.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Support;
+namespace Cokama\Migrate\Support;
 
 /**
  * Lists files under a base directory in a stable depth-first order, one page

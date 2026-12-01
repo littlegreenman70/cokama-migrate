@@ -2,19 +2,19 @@
 /**
  * Resumable pull of the giving site's uploads into this site's uploads.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Receiver;
+namespace Cokama\Migrate\Receiver;
 
-use IWorksIE\Migrate\Support\MigrationKey;
-use IWorksIE\Migrate\Support\Paths;
-use IWorksIE\Migrate\Vendor\IWorksIE\Core\Jobs\Job;
+use Cokama\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\Paths;
+use Cokama\Migrate\Vendor\Cokama\Core\Jobs\Job;
 
 /**
  * Three phases, all resumable from state:
  * 1. count  - list the giver's files, total the bytes still needed, check disk space;
- * 2. copy   - stream each missing/changed file in chunks to a .iwiemg-part file, then rename;
+ * 2. copy   - stream each missing/changed file in chunks to a .cokama-mg-part file, then rename;
  * 3. verify - compare SHA-1 of every file against the giver.
  */
 final class PullJob implements Job {
@@ -26,7 +26,7 @@ final class PullJob implements Job {
 	 *
 	 * @var string
 	 */
-	const KEY_OPTION = 'iwiemg_receiver_key';
+	const KEY_OPTION = 'cokama_mg_receiver_key';
 
 	/**
 	 * Consecutive network failures before the job pauses for the user.
@@ -149,17 +149,17 @@ final class PullJob implements Job {
 			'giver'        => '',
 			'started'      => time(),
 			'progress'     => 0,
-			'message'      => __( 'Listing files on the other site…', 'iworksie-migrate' ),
+			'message'      => __( 'Listing files on the other site…', 'cokama-migrate' ),
 			'done'         => false,
 		);
 
 		$client = $this->client();
 		if ( null === $client ) {
-			return $this->fail( $state, __( 'No migration key has been checked yet.', 'iworksie-migrate' ), __( 'Paste the key from the other site and press Check connection first.', 'iworksie-migrate' ) );
+			return $this->fail( $state, __( 'No migration key has been checked yet.', 'cokama-migrate' ), __( 'Paste the key from the other site and press Check connection first.', 'cokama-migrate' ) );
 		}
 		$state['giver'] = $client->giver_home();
 		if ( '' === $this->base() ) {
-			return $this->fail( $state, __( 'This site\'s uploads folder could not be found.', 'iworksie-migrate' ), __( 'Check the uploads path in Settings > Media, or ask your host why wp-content/uploads is missing.', 'iworksie-migrate' ) );
+			return $this->fail( $state, __( 'This site\'s uploads folder could not be found.', 'cokama-migrate' ), __( 'Check the uploads path in Settings > Media, or ask your host why wp-content/uploads is missing.', 'cokama-migrate' ) );
 		}
 		return $state;
 	}
@@ -173,14 +173,14 @@ final class PullJob implements Job {
 		$deadline = microtime( true ) + max( 0.05, (float) $time_budget );
 		$client   = $this->client();
 		if ( null === $client ) {
-			return $this->fail( $state, __( 'The migration key was removed while copying.', 'iworksie-migrate' ), __( 'Paste the key again and start a new copy. Files already copied will be skipped.', 'iworksie-migrate' ) );
+			return $this->fail( $state, __( 'The migration key was removed while copying.', 'cokama-migrate' ), __( 'Paste the key again and start a new copy. Files already copied will be skipped.', 'cokama-migrate' ) );
 		}
 		if ( ! empty( $state['paused'] ) ) {
 			// The user pressed Resume.
 			$state['paused']       = false;
 			$state['net_failures'] = 0;
 		}
-		// Restore a Replace aside file left by a crash (dest missing, .iwiemg-old present).
+		// Restore a Replace aside file left by a crash (dest missing, .cokama-mg-old present).
 		if ( is_array( $state['cur'] ) && isset( $state['cur']['p'] ) ) {
 			$rel = Paths::normalize_relative( $state['cur']['p'] );
 			if ( null !== $rel ) {
@@ -227,7 +227,7 @@ final class PullJob implements Job {
 	 */
 	public function finish( array $state ) {
 		$summary = self::summary( $state );
-		update_option( 'iwiemg_last_report', $summary, false );
+		update_option( 'cokama_mg_last_report', $summary, false );
 		// Drop the pasted key (including secret) after a successful run so DB
 		// backups of the receiver do not keep a live giver credential.
 		if ( empty( $state['cancelled'] ) && empty( $state['failed'] ) ) {
@@ -342,15 +342,15 @@ final class PullJob implements Job {
 		$state['cursor'] = isset( $page['cursor'] ) ? (string) $page['cursor'] : (string) $state['cursor'];
 		if ( ! empty( $page['done'] ) ) {
 			if ( $too_large ) {
-				$label = '' !== $largest_label ? $largest_label : __( 'an unnamed file', 'iworksie-migrate' );
+				$label = '' !== $largest_label ? $largest_label : __( 'an unnamed file', 'cokama-migrate' );
 				return $this->fail(
 					$state,
 					sprintf(
 						/* translators: %s: largest file path or size label */
-						__( 'This server runs 32-bit PHP, which can\'t handle files over 2 GB (largest: %s). Ask your host for 64-bit PHP.', 'iworksie-migrate' ),
+						__( 'This server runs 32-bit PHP, which can\'t handle files over 2 GB (largest: %s). Ask your host for 64-bit PHP.', 'cokama-migrate' ),
 						$label
 					),
-					__( 'Ask your host for 64-bit PHP on this site (and on the other site if it is also 32-bit), then start again.', 'iworksie-migrate' )
+					__( 'Ask your host for 64-bit PHP on this site (and on the other site if it is also 32-bit), then start again.', 'cokama-migrate' )
 				);
 			}
 			$state['phase']  = 'copy';
@@ -365,11 +365,11 @@ final class PullJob implements Job {
 					$state,
 					sprintf(
 						/* translators: 1: bytes needed, 2: bytes free */
-						__( 'Not enough disk space on this site: the copy needs %1$s but only %2$s is free.', 'iworksie-migrate' ),
+						__( 'Not enough disk space on this site: the copy needs %1$s but only %2$s is free.', 'cokama-migrate' ),
 						size_format( (int) $need ),
 						size_format( (int) $free )
 					),
-					__( 'Free up space or ask your host for more, then start again. Leave "Skip backups, caches and logs" ticked to avoid copying dead weight.', 'iworksie-migrate' )
+					__( 'Free up space or ask your host for more, then start again. Leave "Skip backups, caches and logs" ticked to avoid copying dead weight.', 'cokama-migrate' )
 				);
 			}
 		}
@@ -466,7 +466,7 @@ final class PullJob implements Job {
 		$rel  = Paths::normalize_relative( isset( $entry['p'] ) ? $entry['p'] : null );
 		$size = (int) $entry['s'];
 		if ( null === $rel || '' !== Paths::blocked_reason( $rel ) ) {
-			return $this->record_error( $state, isset( $entry['p'] ) ? (string) $entry['p'] : '?', __( 'Refused: unsafe file name or type.', 'iworksie-migrate' ), $size );
+			return $this->record_error( $state, isset( $entry['p'] ) ? (string) $entry['p'] : '?', __( 'Refused: unsafe file name or type.', 'cokama-migrate' ), $size );
 		}
 		$base  = $this->base();
 		$local = $base . '/' . $rel;
@@ -489,11 +489,11 @@ final class PullJob implements Job {
 
 		$dir = dirname( $local );
 		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
-			return $this->record_error( $state, $rel, __( 'Could not create the folder on this site.', 'iworksie-migrate' ), $size );
+			return $this->record_error( $state, $rel, __( 'Could not create the folder on this site.', 'cokama-migrate' ), $size );
 		}
 		$real_dir = realpath( $dir );
 		if ( false === $real_dir || ! Paths::is_inside( $real_dir, $base ) ) {
-			return $this->record_error( $state, $rel, __( 'Refused: the folder on this site points outside the uploads folder.', 'iworksie-migrate' ), $size );
+			return $this->record_error( $state, $rel, __( 'Refused: the folder on this site points outside the uploads folder.', 'cokama-migrate' ), $size );
 		}
 
 		$state['cur'] = array(
@@ -506,7 +506,7 @@ final class PullJob implements Job {
 		if ( 0 === $size ) {
 			if ( false === @file_put_contents( $local . Paths::PART_SUFFIX, '' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- empty file inside uploads.
 				$state['cur'] = null;
-				return $this->record_error( $state, $rel, __( 'Could not write the file on this site.', 'iworksie-migrate' ), 0 );
+				return $this->record_error( $state, $rel, __( 'Could not write the file on this site.', 'cokama-migrate' ), 0 );
 			}
 			return $this->complete_file( $state );
 		}
@@ -561,7 +561,7 @@ final class PullJob implements Job {
 			);
 			if ( isset( $item['error'] ) ) {
 				if ( 'missing' === $item['error'] ) {
-					$state = $this->record_error( $state, (string) $cur['p'], __( 'That file no longer exists on the other site.', 'iworksie-migrate' ), (int) $cur['s'] );
+					$state = $this->record_error( $state, (string) $cur['p'], __( 'That file no longer exists on the other site.', 'cokama-migrate' ), (int) $cur['s'] );
 					continue;
 				}
 				// "later" (response full) or anything unexpected: fetch it on its own.
@@ -577,7 +577,7 @@ final class PullJob implements Job {
 			}
 			$part = $this->base() . '/' . $cur['p'] . Paths::PART_SUFFIX;
 			if ( false === @file_put_contents( $part, $data ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writing inside uploads.
-				$state = $this->record_error( $state, (string) $cur['p'], __( 'Could not write the file on this site.', 'iworksie-migrate' ), (int) $cur['s'] );
+				$state = $this->record_error( $state, (string) $cur['p'], __( 'Could not write the file on this site.', 'cokama-migrate' ), (int) $cur['s'] );
 				continue;
 			}
 			$cur['o']                  = (int) $cur['s'];
@@ -618,7 +618,7 @@ final class PullJob implements Job {
 		 *
 		 * @param int $bytes Default 2 MB.
 		 */
-		$max_chunk = (int) apply_filters( 'iwiemg_chunk_bytes', 2097152 );
+		$max_chunk = (int) apply_filters( 'cokama_mg_chunk_bytes', 2097152 );
 		$max_chunk = max( 65536, min( 8388608, $max_chunk ) );
 		// Adapts to the connection: halves after a failed chunk, grows back after fast ones.
 		$chunk  = isset( $state['chunk'] ) ? max( 65536, min( $max_chunk, (int) $state['chunk'] ) ) : $max_chunk;
@@ -636,7 +636,7 @@ final class PullJob implements Job {
 		);
 		if ( is_wp_error( $resp ) ) {
 			$code = (string) $resp->get_error_code();
-			if ( in_array( $code, array( 'iwiemg_missing', 'iwiemg_bad_path', 'iwiemg_unreadable' ), true ) ) {
+			if ( in_array( $code, array( 'cokama_mg_missing', 'cokama_mg_bad_path', 'cokama_mg_unreadable' ), true ) ) {
 				$state = $this->abandon_file( $state );
 				return $this->record_error( $state, (string) $cur['p'], self::first( Client::explain( $resp ) ), 0 );
 			}
@@ -653,12 +653,12 @@ final class PullJob implements Job {
 		$data = isset( $resp['data'] ) && is_string( $resp['data'] ) ? base64_decode( $resp['data'], true ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- binary-safe JSON transport.
 		if ( false === $data || ! isset( $resp['sha1'] ) || ! hash_equals( (string) $resp['sha1'], sha1( $data ) ) ) {
 			$state['net_failures'] = (int) $state['net_failures'] + 1;
-			$state['last_error']   = __( 'A chunk arrived damaged; retrying.', 'iworksie-migrate' );
+			$state['last_error']   = __( 'A chunk arrived damaged; retrying.', 'cokama-migrate' );
 			return $state;
 		}
 		if ( (int) ( isset( $resp['size'] ) ? $resp['size'] : -1 ) !== (int) $cur['s'] || '' === $data || strlen( $data ) > $length ) {
 			$state = $this->abandon_file( $state );
-			return $this->record_error( $state, (string) $cur['p'], __( 'The file changed on the other site while it was being copied. Run the copy again to pick up the new version.', 'iworksie-migrate' ), 0 );
+			return $this->record_error( $state, (string) $cur['p'], __( 'The file changed on the other site while it was being copied. Run the copy again to pick up the new version.', 'cokama-migrate' ), 0 );
 		}
 
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- appending a byte range inside uploads; WP_Filesystem has no ranged write.
@@ -673,9 +673,9 @@ final class PullJob implements Job {
 			$state = $this->abandon_file( $state );
 			$free  = function_exists( 'disk_free_space' ) ? @disk_free_space( $this->base() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			if ( false !== $free && (float) $free < 1048576 * 5 ) {
-				return $this->fail( $state, __( 'This site ran out of disk space while copying.', 'iworksie-migrate' ), __( 'Free up space, then start again. Files already copied will be skipped.', 'iworksie-migrate' ) );
+				return $this->fail( $state, __( 'This site ran out of disk space while copying.', 'cokama-migrate' ), __( 'Free up space, then start again. Files already copied will be skipped.', 'cokama-migrate' ) );
 			}
-			return $this->record_error( $state, (string) $cur['p'], __( 'Could not write the file on this site.', 'iworksie-migrate' ), 0 );
+			return $this->record_error( $state, (string) $cur['p'], __( 'Could not write the file on this site.', 'cokama-migrate' ), 0 );
 		}
 
 		$state['cur']['o']         = $offset + strlen( $data );
@@ -699,31 +699,31 @@ final class PullJob implements Job {
 		clearstatcache( true, $part );
 		if ( ! file_exists( $part ) || (int) filesize( $part ) !== (int) $cur['s'] ) {
 			$state = $this->abandon_file( $state );
-			return $this->record_error( $state, (string) $cur['p'], __( 'The copied file was the wrong size and was discarded.', 'iworksie-migrate' ), 0 );
+			return $this->record_error( $state, (string) $cur['p'], __( 'The copied file was the wrong size and was discarded.', 'cokama-migrate' ), 0 );
 		}
 		// Prefer a direct rename (atomic replace on POSIX). Fall back to an
-		// aside swap with the fixed .iwiemg-old suffix when rename will not
+		// aside swap with the fixed .cokama-mg-old suffix when rename will not
 		// overwrite (Windows) or otherwise fails while the destination exists.
 		if ( ! @rename( $part, $local ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- atomic move within the same folder.
 			$aside = $local . Paths::OLD_SUFFIX;
 			if ( file_exists( $local ) && ! is_dir( $local ) ) {
 				if ( ! @rename( $local, $aside ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- same-folder atomic move.
 					$state = $this->abandon_file( $state );
-					return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'iworksie-migrate' ), 0 );
+					return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'cokama-migrate' ), 0 );
 				}
 				if ( ! @rename( $part, $local ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- atomic move within the same folder.
 					if ( file_exists( $aside ) ) {
 						@rename( $aside, $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- restore previous file after failed replace.
 					}
 					$state = $this->abandon_file( $state );
-					return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'iworksie-migrate' ), 0 );
+					return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'cokama-migrate' ), 0 );
 				}
 				if ( file_exists( $aside ) ) {
 					wp_delete_file( $aside );
 				}
 			} else {
 				$state = $this->abandon_file( $state );
-				return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'iworksie-migrate' ), 0 );
+				return $this->record_error( $state, (string) $cur['p'], __( 'Could not move the copied file into place.', 'cokama-migrate' ), 0 );
 			}
 		}
 		$stat = @stat( dirname( $local ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -844,7 +844,7 @@ final class PullJob implements Job {
 	private function handle_error( array $state, \WP_Error $error ) {
 		$explained = Client::explain( $error );
 		$code      = (string) $error->get_error_code();
-		if ( in_array( $code, array( 'iwiemg_unknown_key', 'iwiemg_not_enabled' ), true ) ) {
+		if ( in_array( $code, array( 'cokama_mg_unknown_key', 'cokama_mg_not_enabled' ), true ) ) {
 			// Key expired, revoked or replaced: drop the stored secret so a DB
 			// backup of the receiver cannot keep a dead credential.
 			delete_option( self::KEY_OPTION );
@@ -861,7 +861,7 @@ final class PullJob implements Job {
 	}
 
 	/**
-	 * Restore or tidy a .iwiemg-old aside file from a crashed Replace.
+	 * Restore or tidy a .cokama-mg-old aside file from a crashed Replace.
 	 *
 	 * If the destination is missing and the aside exists, rename it back.
 	 * If both exist, the new file won: delete the aside.
@@ -916,7 +916,7 @@ final class PullJob implements Job {
 	}
 
 	/**
-	 * Delete the current .iwiemg-part file if any. Public so a cancel can tidy up.
+	 * Delete the current .cokama-mg-part file if any. Public so a cancel can tidy up.
 	 *
 	 * @param array<string,mixed> $state State.
 	 * @return void
@@ -1112,14 +1112,14 @@ final class PullJob implements Job {
 			return (string) $state['failed'];
 		}
 		if ( ! empty( $state['paused'] ) ) {
-			return __( 'Paused: the other site stopped answering.', 'iworksie-migrate' ) . ' ' . (string) $state['last_error'];
+			return __( 'Paused: the other site stopped answering.', 'cokama-migrate' ) . ' ' . (string) $state['last_error'];
 		}
 		if ( (int) $state['net_failures'] > 0 ) {
 			/* translators: 1: attempt number, 2: max attempts */
-			return sprintf( __( 'Connection problem, retrying (%1$d of %2$d)…', 'iworksie-migrate' ), (int) $state['net_failures'], self::MAX_NET_FAILURES );
+			return sprintf( __( 'Connection problem, retrying (%1$d of %2$d)…', 'cokama-migrate' ), (int) $state['net_failures'], self::MAX_NET_FAILURES );
 		}
 		if ( ! empty( $state['done'] ) ) {
-			return __( 'Finished.', 'iworksie-migrate' );
+			return __( 'Finished.', 'cokama-migrate' );
 		}
 		switch ( $state['phase'] ) {
 			case 'count':
@@ -1130,7 +1130,7 @@ final class PullJob implements Job {
 						'Listing files on the other site… %1$s file, %2$s so far',
 						'Listing files on the other site… %1$s files, %2$s so far',
 						$file_count,
-						'iworksie-migrate'
+						'cokama-migrate'
 					),
 					number_format_i18n( $file_count ),
 					size_format( (int) $state['t']['bytes'] )
@@ -1138,14 +1138,14 @@ final class PullJob implements Job {
 			case 'copy':
 				return sprintf(
 					/* translators: 1: bytes processed, 2: total bytes, 3: current file */
-					__( 'Copying… %1$s of %2$s%3$s', 'iworksie-migrate' ),
+					__( 'Copying… %1$s of %2$s%3$s', 'cokama-migrate' ),
 					size_format( (int) $state['c']['done_bytes'] ),
 					size_format( (int) max( 1, (int) $state['t']['bytes'] ) ),
 					is_array( $state['cur'] ) ? ' · ' . (string) $state['cur']['p'] : ''
 				);
 			case 'verify':
 				/* translators: %d: files verified */
-				return sprintf( __( 'Verifying copied files… %d checked', 'iworksie-migrate' ), (int) $state['c']['verified'] + (int) $state['c']['mismatched'] + (int) $state['c']['missing'] );
+				return sprintf( __( 'Verifying copied files… %d checked', 'cokama-migrate' ), (int) $state['c']['verified'] + (int) $state['c']['mismatched'] + (int) $state['c']['missing'] );
 		}
 		return '';
 	}

@@ -2,20 +2,20 @@
 /**
  * The giving site's single active migration key.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Giver;
+namespace Cokama\Migrate\Giver;
 
-use IWorksIE\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\MigrationKey;
 
 /**
  * Stores one key at a time in a non-autoloaded option.
  */
 final class KeyStore {
 
-	const OPTION     = 'iwiemg_giver_key';
-	const SEQ_OPTION = 'iwiemg_giver_seq';
+	const OPTION     = 'cokama_mg_giver_key';
+	const SEQ_OPTION = 'cokama_mg_giver_seq';
 
 	/**
 	 * Allowed lifetimes in seconds, keyed by form value.
@@ -108,7 +108,7 @@ final class KeyStore {
 		global $wpdb;
 
 		$seq  = (string) $seq;
-		$lock = 'iwiemg_seq_' . (string) get_current_blog_id();
+		$lock = 'cokama_mg_seq_' . (string) get_current_blog_id();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- named lock for compare-and-swap.
 		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) );
 		if ( '1' !== (string) $got ) {

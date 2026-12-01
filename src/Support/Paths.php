@@ -2,10 +2,10 @@
 /**
  * Path validation and copy rules shared by both sides of a migration.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Support;
+namespace Cokama\Migrate\Support;
 
 /**
  * Pure helpers: no filesystem writes.
@@ -17,14 +17,14 @@ final class Paths {
 	 *
 	 * @var string
 	 */
-	const PART_SUFFIX = '.iwiemg-part';
+	const PART_SUFFIX = '.cokama-mg-part';
 
 	/**
 	 * Suffix for a destination file moved aside during Replace (fixed; no random part).
 	 *
 	 * @var string
 	 */
-	const OLD_SUFFIX = '.iwiemg-old';
+	const OLD_SUFFIX = '.cokama-mg-old';
 
 	/**
 	 * Extensions that are never copied, in either direction.
@@ -113,7 +113,7 @@ final class Paths {
 			return 'part_file';
 		}
 		// Leftover aside files from builds that used a random 8-char suffix.
-		if ( 1 === preg_match( '/\.iwiemg-old-[a-z0-9]{8}$/', $lower ) ) {
+		if ( 1 === preg_match( '/\.cokama-mg-old-[a-z0-9]{8}$/', $lower ) ) {
 			return 'part_file';
 		}
 		if ( in_array( self::extension( $base ), self::EXECUTABLE_EXTENSIONS, true ) ) {
@@ -221,7 +221,7 @@ final class Paths {
 			 * @param bool   $allow Default false.
 			 * @param string $path  Absolute path being checked.
 			 */
-			$allow = function_exists( 'apply_filters' ) ? (bool) apply_filters( 'iwiemg_allow_hardlinks', false, $path ) : false;
+			$allow = function_exists( 'apply_filters' ) ? (bool) apply_filters( 'cokama_mg_allow_hardlinks', false, $path ) : false;
 			if ( ! $allow ) {
 				return 'hardlink';
 			}
@@ -241,7 +241,7 @@ final class Paths {
 	public static function php_int_size() {
 		$size = PHP_INT_SIZE;
 		if ( function_exists( 'apply_filters' ) ) {
-			$size = (int) apply_filters( 'iwiemg_php_int_size', $size );
+			$size = (int) apply_filters( 'cokama_mg_php_int_size', $size );
 		}
 		return $size;
 	}

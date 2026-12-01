@@ -1,10 +1,10 @@
-=== iWorks.ie Migrate ===
+=== Cokama Migrate ===
 Contributors: littlegreenman
 Tags: migrate, migration, media library, uploads, transfer
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.19
+Stable tag: 1.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Copy your Media Library straight from one site to another. No archive, no third 
 
 Moving a site usually fails on the uploads folder: the backup archive fills the disk, the import hits an upload limit, or the connection drops at 97% and you start again.
 
-iWorks.ie Migrate copies the files in **wp-content/uploads** directly from one WordPress site to another, file by file:
+Cokama Migrate copies the files in **wp-content/uploads** directly from one WordPress site to another, file by file:
 
 * **No archive.** Nothing is zipped up first, so the old site does not need free disk space for a copy of itself.
 * **No upload limits.** The new site pulls the files in small pieces over HTTPS, so PHP upload limits do not apply.
@@ -27,32 +27,32 @@ iWorks.ie Migrate copies the files in **wp-content/uploads** directly from one W
 
 = How it works =
 
-1. Install iWorks.ie Migrate on both sites.
-2. On the site you are copying **from**, go to **iWorks Tools > Migrate > Let another site copy this one** and create a key.
-3. On the site you are copying **to**, go to **iWorks Tools > Migrate > Copy from another site**, paste the key and press **Check connection**. Both sites are checked before anything is copied.
+1. Install Cokama Migrate on both sites.
+2. On the site you are copying **from**, go to **Cokama Tools > Migrate > Let another site copy this one** and create a key.
+3. On the site you are copying **to**, go to **Cokama Tools > Migrate > Copy from another site**, paste the key and press **Check connection**. Both sites are checked before anything is copied.
 4. Press **Start copying**. The exact disk space needed is worked out first, and the copy stops cleanly if there is not enough.
 
 = What this version copies =
 
 This version copies the **Media Library files** (wp-content/uploads). The database (posts, pages, settings and the Media Library entries themselves) and themes and plugins are not copied yet; use your usual tool for those. Moving the uploads folder is the part that most often fails with archive-based tools, which is why it comes first.
 
-If the site address changes, update the old URLs in the database afterwards, for example with the free **iWorks.ie Search & Replace** plugin.
+If the site address changes, update the old URLs in the database afterwards, for example with the free **Cokama Search & Replace** plugin.
 
 = WP-CLI =
 
 For very large sites you can run the copy from the command line:
 
-`wp iworksie-migrate key-create --expires=24h` (on the old site)
-`wp iworksie-migrate pull <key>` (on the new site; add `--replace`, `--include-dead-weight` or `--no-verify`)
-`wp iworksie-migrate resume`
+`wp cokama-migrate key-create --expires=24h` (on the old site)
+`wp cokama-migrate pull <key>` (on the new site; add `--replace`, `--include-dead-weight` or `--no-verify`)
+`wp cokama-migrate resume`
 
-Part of the free iWorks Tools suite, which shares one "iWorks Tools" menu. Nothing locked, no Pro version, no tracking, nothing locked.
+Part of the free Cokama Tools suite, which shares one "Cokama Tools" menu. Nothing locked, no Pro version, no tracking, nothing locked.
 
-Need a custom plugin? [iWorks builds them](https://www.iworks.ie/?utm_source=wordpress.org&utm_medium=iworksie-migrate).
+Need a custom plugin? [iWorks builds them](https://www.iworks.ie/?utm_source=wordpress.org&utm_medium=cokama-migrate).
 
 == Installation ==
 
-1. Install and activate iWorks.ie Migrate on both the old and the new site (Plugins > Add New, search for "iWorks.ie Migrate").
+1. Install and activate Cokama Migrate on both the old and the new site (Plugins > Add New, search for "Cokama Migrate").
 2. Follow the steps under "How it works" above.
 
 == Frequently Asked Questions ==
@@ -96,7 +96,7 @@ The copy retries automatically. If the other site stays unreachable it pauses an
 = My other site is a local development site with a self-signed certificate =
 
 Add this to a small must-use plugin on the receiving site while you copy, then remove it:
-`add_filter( 'iwiemg_sslverify', '__return_false' );`
+`add_filter( 'cokama_mg_sslverify', '__return_false' );`
 
 = Does it work on multisite? =
 
@@ -115,23 +115,29 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 
 == Changelog ==
 
+= 1.2.20 =
+* Renamed to Cokama Migrate. Improved file path handling and output escaping.
+
 = 1.2.19 =
 * Footer links to the free plugin pages on iworks.ie.
 
 * Version set to 1.2.19 for wordpress.org submission.
 * Fix count-aware plural strings in the verify report and progress messages.
 * Initial release: site-to-site copy of the uploads folder with pairing key, pre-flight checks on both sites, disk space check, resumable chunked transfer, SHA-1 verification report and WP-CLI commands.
-* Refuse hardlinks on the giving site (symlinks were already refused); optional `iwiemg_allow_hardlinks` filter; list non-regular files as skipped.
+* Refuse hardlinks on the giving site (symlinks were already refused); optional `cokama_mg_allow_hardlinks` filter; list non-regular files as skipped.
 * Atomic sequence-number claim to close a replay race under concurrent requests.
 * Pre-flight notices for private/local key URLs, 32-bit PHP / files over about 2 GB (hard stop after listing when any file is too large), and Unicode NFC/NFD file name forms (detect only, with a report note).
 * Clear the pasted receiver key after a successful copy or when the giver revokes/expires it; show a Done hint before pasting a fresh key.
-* Replace via direct rename first, with a fixed `.iwiemg-old` aside fallback; block `.iwiemg-part` and `.iwiemg-old` from travelling between sites.
+* Replace via direct rename first, with a fixed `.cokama-mg-old` aside fallback; block `.cokama-mg-part` and `.cokama-mg-old` from travelling between sites.
 * WP-CLI saves job state as soon as a pull starts so an early kill can resume; pre-flight creates a missing custom upload_path via `wp_upload_dir()`.
 * Tests for hardlinks, sequence claim, custom upload_path, NFC detection, private URL detection, aside blocking and revoke key clear.
 
 == Upgrade Notice ==
 
+= 1.2.20 =
+Renamed to Cokama Migrate. Improved file path handling and output escaping.
+
 = 1.2.19 =
 Initial release.
 
-More free plugins and help from iWorks: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/

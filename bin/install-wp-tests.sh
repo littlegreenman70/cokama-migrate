@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install WordPress test suite against local MySQL (database iworks_tests_mg).
+# Install WordPress test suite against local MySQL (database cokama_tests_mg).
 # Usage: bin/install-wp-tests.sh [db_name] [db_user] [db_pass] [db_host] [wp_version]
 # Resolves X.Y to the latest X.Y.Z archive and matching develop.svn tags/ ref
 # so the PHPUnit suite matches the WordPress core under test (not trunk).
 set -euo pipefail
 
-DB_NAME="${1:-iworks_tests_mg}"
+DB_NAME="${1:-cokama_tests_mg}"
 DB_USER="${2:-root}"
 DB_PASS="${3:-}"
 DB_HOST="${4:-127.0.0.1}"

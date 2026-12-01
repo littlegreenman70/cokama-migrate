@@ -72,7 +72,7 @@ module.exports = {
 	screenshotsDir: path.join(
 		require('os').homedir(),
 		'Downloads',
-		'iworks-health-check-screens'
+		'cokama-migrate-screens'
 	),
 	wporgScreenshotsDir: path.join(
 		__dirname,

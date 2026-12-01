@@ -2,16 +2,16 @@
 /**
  * Resumable listing.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Tests\Unit;
+namespace Cokama\Migrate\Tests\Unit;
 
-use IWorksIE\Migrate\Support\Walker;
+use Cokama\Migrate\Support\Walker;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\Migrate\Support\Walker
+ * @covers \Cokama\Migrate\Support\Walker
  */
 final class WalkerTest extends TestCase {
 
@@ -21,7 +21,7 @@ final class WalkerTest extends TestCase {
 	private $dir;
 
 	protected function setUp(): void {
-		$this->dir = sys_get_temp_dir() . '/iwiemg-walker-' . uniqid();
+		$this->dir = sys_get_temp_dir() . '/cokama-mg-walker-' . uniqid();
 		$files     = array(
 			'a.txt'                  => 'a',
 			'a/b.jpg'                => 'bb',

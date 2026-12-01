@@ -1,22 +1,22 @@
 /* WP admin `.button` rules can override the HTML hidden attribute. */
 .iwt-toolbar [hidden],
-.iwiemg-card[hidden],
-.iwiemg-stats[hidden],
-.iwiemg-key-output[hidden],
-.iwiemg-key-form[hidden],
-.iwiemg-key-create [hidden] {
+.cokama-mg-card[hidden],
+.cokama-mg-stats[hidden],
+.cokama-mg-key-output[hidden],
+.cokama-mg-key-form[hidden],
+.cokama-mg-key-create [hidden] {
 	display: none !important;
 }
 
-.iwiemg-intro {
+.cokama-mg-intro {
 	max-width: 760px;
 }
 
-.iwiemg-steps {
+.cokama-mg-steps {
 	margin-left: 1.5em;
 }
 
-.iwiemg-card {
+.cokama-mg-card {
 	background: var(--iwt-surface, #fff);
 	border: 1px solid var(--iwt-border, #c3c4c7);
 	border-radius: 4px;
@@ -25,66 +25,66 @@
 	max-width: 900px;
 }
 
-.iwiemg-card h2 {
+.cokama-mg-card h2 {
 	font-size: 1.2em;
 }
 
-.iwiemg-label {
+.cokama-mg-label {
 	display: block;
 	font-weight: 600;
 	margin-bottom: 6px;
 }
 
-#iwiemg-key {
+#cokama-mg-key {
 	font-size: 12px;
 	word-break: break-all;
 }
 
-.iwiemg-connected {
+.cokama-mg-connected {
 	margin: 0 0 8px;
 }
 
-.iwiemg-preflight .iwt-result {
+.cokama-mg-preflight .iwt-result {
 	margin-bottom: 8px;
 }
 
-.iwiemg-options {
+.cokama-mg-options {
 	margin: 0 0 12px;
 }
 
-.iwiemg-options p {
+.cokama-mg-options p {
 	margin: 6px 0;
 }
 
-.iwiemg-options .description {
+.cokama-mg-options .description {
 	margin-left: 24px;
 }
 
-.iwiemg-stats {
+.cokama-mg-stats {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 	gap: 8px;
 	margin: 16px 0 0;
 }
 
-.iwiemg-stats div {
+.cokama-mg-stats div {
 	background: #f6f7f7;
 	border-radius: 4px;
 	padding: 8px 12px;
 }
 
-.iwiemg-stats dt {
+.cokama-mg-stats dt {
 	color: var(--iwt-muted, #646970);
 	font-size: 12px;
 }
 
-.iwiemg-stats dd {
+.cokama-mg-stats dd {
 	margin: 2px 0 0;
 	font-size: 18px;
 	font-weight: 600;
 }
 
-.iwiemg-outcome__box {
+.cokama-mg-outcome__box {
 	border-left: 4px solid var(--iwt-good, #00ba37);
 	background: var(--iwt-good-bg, #edfaef);
 	padding: 12px 16px;
@@ -92,22 +92,22 @@
 	max-width: 900px;
 }
 
-.iwiemg-outcome__box--recommended {
+.cokama-mg-outcome__box--recommended {
 	border-left-color: var(--iwt-recommended, #dba617);
 	background: var(--iwt-recommended-bg, #fcf9e8);
 }
 
-.iwiemg-outcome__box--critical {
+.cokama-mg-outcome__box--critical {
 	border-left-color: var(--iwt-critical, #d63638);
 	background: var(--iwt-critical-bg, #fcf0f1);
 }
 
-.iwiemg-outcome__box p {
+.cokama-mg-outcome__box p {
 	margin: 8px 0 0;
 }
 
-.iwiemg-key-value,
-.iwiemg-report {
+.cokama-mg-key-value,
+.cokama-mg-report {
 	background: #f6f7f7;
 	border: 1px solid var(--iwt-border, #c3c4c7);
 	padding: 12px;
@@ -117,7 +117,7 @@
 	max-width: 900px;
 }
 
-.iwiemg-report {
+.cokama-mg-report {
 	word-break: normal;
 	overflow-wrap: anywhere;
 	max-height: 600px;

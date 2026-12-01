@@ -2,18 +2,18 @@
 /**
  * Key encoding and signatures.
  *
- * @package IWorksIE\Migrate
+ * @package Cokama\Migrate
  */
 
-namespace IWorksIE\Migrate\Tests\Unit;
+namespace Cokama\Migrate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\Migrate\Support\MigrationKey;
+use Cokama\Migrate\Support\MigrationKey;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\Migrate\Support\MigrationKey
+ * @covers \Cokama\Migrate\Support\MigrationKey
  */
 final class MigrationKeyTest extends TestCase {
 
@@ -31,20 +31,20 @@ final class MigrationKeyTest extends TestCase {
 
 	public function test_round_trip_and_whitespace_tolerance() {
 		$secret = str_repeat( 'ab', 32 );
-		$key    = MigrationKey::encode( 'https://old.example/wp-json/iworksie-migrate/v1/', 'https://old.example/', 'Abc123xyz789QWER', $secret );
-		$this->assertStringStartsWith( 'iwiemg1.', $key );
+		$key    = MigrationKey::encode( 'https://old.example/wp-json/cokama-migrate/v1/', 'https://old.example/', 'Abc123xyz789QWER', $secret );
+		$this->assertStringStartsWith( 'cokama_mg1.', $key );
 		$this->assertStringNotContainsString( '=', $key );
 
 		$wrapped = substr( $key, 0, 20 ) . "\n  " . substr( $key, 20 );
 		$decoded = MigrationKey::decode( $wrapped );
 		$this->assertSame( 'Abc123xyz789QWER', $decoded['i'] );
 		$this->assertSame( $secret, $decoded['s'] );
-		$this->assertSame( 'https://old.example/wp-json/iworksie-migrate/v1/', $decoded['u'] );
+		$this->assertSame( 'https://old.example/wp-json/cokama-migrate/v1/', $decoded['u'] );
 	}
 
 	public function test_rejects_garbage_and_bad_schemes() {
 		$this->assertNull( MigrationKey::decode( 'hello' ) );
-		$this->assertNull( MigrationKey::decode( 'iwiemg1.!!!' ) );
+		$this->assertNull( MigrationKey::decode( 'cokama_mg1.!!!' ) );
 		$secret = str_repeat( 'ab', 32 );
 		$this->assertNull( MigrationKey::decode( MigrationKey::encode( 'file:///etc/', 'x', 'Abc123xyz789QWER', $secret ) ) );
 		$this->assertNull( MigrationKey::decode( MigrationKey::encode( 'https://x/', 'x', 'bad id!', $secret ) ) );
