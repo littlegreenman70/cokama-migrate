@@ -69,7 +69,7 @@ final class Plugin {
 				'description'   => __( 'Copy the Media Library straight from one site to another: no archive, no third party, resumable, verified.', 'cokama-migrate' ),
 				'icon'          => 'dashicons-migrate',
 				'tagline'       => __( 'Site to site, no archive, no third party. Never overwrites files unless you ask.', 'cokama-migrate' ),
-				'site_page_url' => 'https://iworks.ie/wp-tools/migrate/',
+				'site_page_url' => 'https://cokama.com/tools/migrate/',
 				'service_line'  => __( 'Moving a whole site? iWorks Ireland can run the full migration for you →', 'cokama-migrate' ),
 			)
 		);

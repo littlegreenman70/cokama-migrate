@@ -48,7 +48,7 @@ For very large sites you can run the copy from the command line:
 
 Part of the free Cokama Tools suite, which shares one "Cokama Tools" menu. Nothing locked, no Pro version, no tracking, nothing locked.
 
-Need a custom plugin? [iWorks builds them](https://www.iworks.ie/?utm_source=wordpress.org&utm_medium=cokama-migrate).
+Need a custom plugin? [iWorks builds them](https://cokama.com/contact-us/?utm_source=wordpress.org&utm_medium=cokama-migrate).
 
 == Installation ==
 
@@ -117,9 +117,10 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 
 = 1.2.20 =
 * Renamed to Cokama Migrate. Improved file path handling and output escaping.
+* Plugin links now point to cokama.com.
 
 = 1.2.19 =
-* Footer links to the free plugin pages on iworks.ie.
+* Footer links to the free plugin pages on cokama.com.
 
 * Version set to 1.2.19 for wordpress.org submission.
 * Fix count-aware plural strings in the verify report and progress messages.
@@ -135,9 +136,9 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 == Upgrade Notice ==
 
 = 1.2.20 =
-Renamed to Cokama Migrate. Improved file path handling and output escaping.
+Renamed to Cokama Migrate. Improved file path handling and output escaping. Plugin links now point to cokama.com.
 
 = 1.2.19 =
 Initial release.
 
-More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://cokama.com/tools/

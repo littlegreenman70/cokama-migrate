@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Cokama Migrate
- * Plugin URI:        https://iworks.ie/wp-tools/migrate/
+ * Plugin URI:        https://cokama.com/tools/migrate/
  * Description:       Copy your Media Library straight from one WordPress site to another. No archive, no third party, resumable, with a verification report.
  * Version:           1.2.20
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks Ireland
- * Author URI:        https://iworks.ie/
+ * Author URI:        https://cokama.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       cokama-migrate
