@@ -107,7 +107,7 @@ final class Plugin {
 		wp_enqueue_script(
 			'cokama-mg-admin',
 			COKAMA_MG_URL . 'assets/js/admin.js',
-			array( 'cokama-mg-iwt-core' ),
+			array( 'cokama_mg-iwt-core' ),
 			COKAMA_MG_VERSION,
 			true
 		);
@@ -141,7 +141,7 @@ final class Plugin {
 		wp_enqueue_style(
 			'cokama-mg-admin',
 			COKAMA_MG_URL . 'assets/css/admin.css',
-			array( 'cokama-mg-iwt-core' ),
+			array( 'cokama_mg-iwt-core' ),
 			COKAMA_MG_VERSION
 		);
 	}
