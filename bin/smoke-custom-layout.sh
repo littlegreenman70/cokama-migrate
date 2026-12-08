@@ -172,14 +172,26 @@ GIVE_URL="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 m = re.search(r'href="([^"]*?tab=give[^"]*)"', html)
-print(m.group(1).replace('&amp;', '&') if m else 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=give')
+url = m.group(1).replace('&amp;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=give'
+if url.startswith('http://') or url.startswith('https://'):
+    print(url)
+elif url.startswith('/'):
+    print('http://localhost' + url)
+else:
+    print('http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=give')
 PY
 )"
 REPORT_URL="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 m = re.search(r'href="([^"]*?tab=report[^"]*)"', html)
-print(m.group(1).replace('&amp;', '&') if m else 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=report')
+url = m.group(1).replace('&amp;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=report'
+if url.startswith('http://') or url.startswith('https://'):
+    print(url)
+elif url.startswith('/'):
+    print('http://localhost' + url)
+else:
+    print('http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=report')
 PY
 )"
 load_screen give "$GIVE_URL" 'Let another site copy'
