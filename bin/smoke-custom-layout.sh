@@ -176,7 +176,7 @@ GIVE_URL="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 m = re.search(r'href="([^"]*?tab=give[^"]*)"', html)
-url = m.group(1).replace('&amp;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=give'
+url = m.group(1).replace('&amp;', '&').replace('&#038;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=give'
 if url.startswith('http://') or url.startswith('https://'):
     print(url)
 elif url.startswith('/'):
@@ -189,7 +189,7 @@ REPORT_URL="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 m = re.search(r'href="([^"]*?tab=report[^"]*)"', html)
-url = m.group(1).replace('&amp;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=report'
+url = m.group(1).replace('&amp;', '&').replace('&#038;', '&') if m else '/wp-admin/admin.php?page=cokama-migrate&tab=report'
 if url.startswith('http://') or url.startswith('https://'):
     print(url)
 elif url.startswith('/'):
