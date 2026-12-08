@@ -1,0 +1,92 @@
+{
+	"name": "cokama/migrate",
+	"description": "Copy your Media Library straight from one WordPress site to another: no archive, no third party, resumable, with a verification report.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"authors": [
+		{
+			"name": "iWorks Ireland",
+			"homepage": "https://cokama.com"
+		}
+	],
+	"require": {
+		"php": ">=7.4",
+		"cokama/tools-core": "^1.3"
+	},
+	"require-dev": {
+		"brianhenryie/strauss": "^0.32",
+		"wp-coding-standards/wpcs": "^3.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^1.11",
+		"szepeviktor/phpstan-wordpress": "^1.3",
+		"phpunit/phpunit": "^9.6",
+		"yoast/phpunit-polyfills": "^2.0",
+		"brain/monkey": "^2.6"
+	},
+	"repositories": [
+		{
+			"type": "path",
+			"url": "../cokama-tools-core",
+			"options": {
+				"symlink": true
+			}
+		},
+		{
+			"type": "vcs",
+			"url": "https://github.com/littlegreenman70/cokama-tools-core"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"Cokama\\Migrate\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Cokama\\Migrate\\Tests\\": "tests/"
+		}
+	},
+	"extra": {
+		"strauss": {
+			"target_directory": "vendor-prefixed",
+			"namespace_prefix": "Cokama\\Migrate\\Vendor\\",
+			"classmap_prefix": "Cokama_Migrate_",
+			"constant_prefix": "COKAMA_MG_",
+			"packages": [
+				"cokama/tools-core"
+			],
+			"delete_vendor_packages": false
+		}
+	},
+	"scripts": {
+		"prefix-namespaces": [
+			"@php vendor/bin/strauss",
+			"@php bin/copy-core-assets.php vendor-prefixed"
+		],
+		"post-install-cmd": [
+			"@prefix-namespaces"
+		],
+		"post-update-cmd": [
+			"@prefix-namespaces"
+		],
+		"lint": "phpcs",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"test:unit": "COKAMA_MG_TESTSUITE=unit phpunit --testsuite unit",
+		"test:integration": "COKAMA_MG_TESTSUITE=integration phpunit --testsuite integration",
+		"test": [
+			"@test:unit",
+			"@test:integration"
+		],
+		"build": "@php bin/build.php"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"brianhenryie/strauss": true
+		},
+		"sort-packages": true
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true
+}
