@@ -143,8 +143,14 @@ for _ in $(seq 1 30); do
 	fi
 	sleep 1
 done
-"${C[@]}" -o /dev/null http://localhost/wp-login.php
-"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+login_admin() {
+	"${C[@]}" -o /dev/null http://localhost/wp-login.php
+	"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+	# Let the auth cookie settle before the next admin.php hit (WP 6.5 was 403ing otherwise).
+	sleep 2
+	"${C[@]}" -o /dev/null -L http://localhost/wp-admin/ >/dev/null || true
+}
+login_admin
 dash="$("${C[@]}" -o /dev/null -w '%{http_code}' -L http://localhost/wp-admin/)"
 if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; fi
 
@@ -155,9 +161,7 @@ load_screen() {
 	local code
 	code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L "$url")"
 	if [ "$code" != "200" ] || ! grep -q "$needle" "$WORK/page.html"; then
-		# WP 6.5 custom-layout smokes can drop the auth cookie mid-run.
-		"${C[@]}" -o /dev/null http://localhost/wp-login.php
-		"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+		login_admin
 		code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L "$url")"
 	fi
 	if [ "$code" = "200" ] && grep -q "$needle" "$WORK/page.html"; then
@@ -214,8 +218,7 @@ print(m.group(1) if m else '')
 PY
 )"
 if [ -z "$NONCE" ]; then
-	"${C[@]}" -o /dev/null http://localhost/wp-login.php
-	"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+	login_admin
 	"${C[@]}" -o "$WORK/page.html" -L "$GIVE_URL" >/dev/null
 	NONCE="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
