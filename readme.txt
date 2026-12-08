@@ -4,7 +4,7 @@ Tags: migrate, migration, media library, uploads, transfer
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.20
+Stable tag: 1.2.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Copy your Media Library straight from one site to another. No archive, no third 
 
 == Description ==
 
-Moving a site usually fails on the uploads folder: the backup archive fills the disk, the import hits an upload limit, or the connection drops at 97% and you start again.
+Cokama Migrate copies uploads directly from one of your sites to another, file by file, and can resume if the connection drops.
 
 Cokama Migrate copies the files in **wp-content/uploads** directly from one WordPress site to another, file by file:
 
@@ -46,7 +46,7 @@ For very large sites you can run the copy from the command line:
 `wp cokama-migrate pull <key>` (on the new site; add `--replace`, `--include-dead-weight` or `--no-verify`)
 `wp cokama-migrate resume`
 
-Part of the free Cokama Tools suite, which shares one "Cokama Tools" menu. Nothing locked, no Pro version, no tracking, nothing locked.
+Part of the free Cokama Tools suite, which shares one "Cokama Tools" menu. No Pro version and no tracking.
 
 Need a custom plugin? [iWorks builds them](https://cokama.com/contact-us/?utm_source=wordpress.org&utm_medium=cokama-migrate).
 
@@ -104,7 +104,7 @@ Not yet. It works on single WordPress sites.
 
 = Is it really free? =
 
-Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere except between your own two sites.
+Yes. There is no Pro version. No data is sent anywhere except between your own two sites.
 
 == Screenshots ==
 
@@ -115,7 +115,8 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 
 == Changelog ==
 
-= 1.2.20 =
+= 1.2.21 =
+* Stricter input sanitising and safer database queries. Readme wording.
 * Renamed to Cokama Migrate. Improved file path handling and output escaping.
 * Plugin links now point to cokama.com.
 
@@ -135,7 +136,7 @@ Yes. No paid version, Nothing locked, no Pro version, no data sent anywhere exce
 
 == Upgrade Notice ==
 
-= 1.2.20 =
+= 1.2.21 =
 Renamed to Cokama Migrate. Improved file path handling and output escaping. Plugin links now point to cokama.com.
 
 = 1.2.19 =

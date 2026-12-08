@@ -48,8 +48,9 @@ final class Ajax {
 	 * @return void
 	 */
 	public function preflight() {
+		check_ajax_referer( self::NONCE, 'nonce' );
 		$this->guard();
-		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard().
+		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['key'] ) ) : '';
 		if ( $this->job_running() ) {
 			wp_send_json_error( array( 'message' => __( 'A copy is already running. Cancel it first.', 'cokama-migrate' ) ), 409 );
 		}
@@ -76,8 +77,9 @@ final class Ajax {
 	 * @return void
 	 */
 	public function key_create() {
+		check_ajax_referer( self::NONCE, 'nonce' );
 		$this->guard();
-		$lifetime = isset( $_POST['lifetime'] ) ? sanitize_key( wp_unslash( (string) $_POST['lifetime'] ) ) : '24h'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard().
+		$lifetime = isset( $_POST['lifetime'] ) ? sanitize_key( wp_unslash( (string) $_POST['lifetime'] ) ) : '24h';
 		if ( ! array_key_exists( $lifetime, KeyStore::lifetimes() ) ) {
 			$lifetime = '24h';
 		}
