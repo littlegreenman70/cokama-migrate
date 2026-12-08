@@ -154,6 +154,12 @@ load_screen() {
 	local needle="$3"
 	local code
 	code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L "$url")"
+	if [ "$code" != "200" ] || ! grep -q "$needle" "$WORK/page.html"; then
+		# WP 6.5 custom-layout smokes can drop the auth cookie mid-run.
+		"${C[@]}" -o /dev/null http://localhost/wp-login.php
+		"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+		code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L "$url")"
+	fi
 	if [ "$code" = "200" ] && grep -q "$needle" "$WORK/page.html"; then
 		pass "screen $label"
 	else
@@ -162,8 +168,22 @@ load_screen() {
 }
 
 load_screen receive 'http://localhost/wp-admin/admin.php?page=cokama-migrate' 'Copy from another site'
-load_screen give 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=give' 'Let another site copy'
-load_screen report 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=report' 'Report'
+GIVE_URL="$(python3 - "$WORK/page.html" <<'PY'
+import re, sys
+html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+m = re.search(r'href="([^"]*?tab=give[^"]*)"', html)
+print(m.group(1).replace('&amp;', '&') if m else 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=give')
+PY
+)"
+REPORT_URL="$(python3 - "$WORK/page.html" <<'PY'
+import re, sys
+html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+m = re.search(r'href="([^"]*?tab=report[^"]*)"', html)
+print(m.group(1).replace('&amp;', '&') if m else 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=report')
+PY
+)"
+load_screen give "$GIVE_URL" 'Let another site copy'
+load_screen report "$REPORT_URL" 'Report'
 
 NONCE="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
@@ -173,7 +193,7 @@ print(m.group(1) if m else '')
 PY
 )"
 # Re-load give tab so the nonce in cokama_mgAdmin is present.
-"${C[@]}" -o "$WORK/page.html" 'http://localhost/wp-admin/admin.php?page=cokama-migrate&tab=give' >/dev/null
+"${C[@]}" -o "$WORK/page.html" -L "$GIVE_URL" >/dev/null
 NONCE="$(python3 - "$WORK/page.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
@@ -181,6 +201,18 @@ m = re.search(r'cokama_mgAdmin\s*=\s*\{.*?"nonce":"([^"]+)"', html, re.S)
 print(m.group(1) if m else '')
 PY
 )"
+if [ -z "$NONCE" ]; then
+	"${C[@]}" -o /dev/null http://localhost/wp-login.php
+	"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+	"${C[@]}" -o "$WORK/page.html" -L "$GIVE_URL" >/dev/null
+	NONCE="$(python3 - "$WORK/page.html" <<'PY'
+import re, sys
+html = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+m = re.search(r'cokama_mgAdmin\s*=\s*\{.*?"nonce":"([^"]+)"', html, re.S)
+print(m.group(1) if m else '')
+PY
+)"
+fi
 if [ -n "$NONCE" ]; then
 	code="$("${C[@]}" -o "$WORK/key.json" -w '%{http_code}' -X POST \
 		--data-urlencode "action=cokama_mg_key_create" \
